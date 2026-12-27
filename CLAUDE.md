@@ -1,0 +1,137 @@
+# 9 to 5 Games
+
+A Playdate game in Lua: a Track & Field style decathlon of mundane office
+events. One shift runs 9am to 5pm, one event per hour, about five minutes in
+all. The joke is treating office chores with total Olympic seriousness.
+
+"9 to 5 Games" is a working title. Avoid "Olympics" in the name (trademark).
+
+This file was written on 27 Dec 2026, at version 13, as a handoff from a chat
+with Claude. **If it disagrees with the code, trust the code**: Tel may have
+edited text, sounds or tuning since. `README.md` covers the file layout.
+
+## Working with Tel
+- Experienced web and mobile developer, new to the Playdate. Has a real one.
+- Likes to play a build, react, then adjust. Small steps, then test.
+- Wants text and sounds easy to change by hand. Keep them in `strings.lua` and
+  `sfx.lua`, never inline.
+- `strings.lua`, `sfx.lua` and `source/sounds` may hold Tel's own edits. Edit
+  in place; never regenerate them.
+
+## Build and run
+    ~/Developer/PlaydateSDK/bin/pdc source NineToFive.pdx
+    open NineToFive.pdx
+
+If nothing seems to start, check that the Simulator isn't paused.
+
+**On the Playdate:** the Simulator's Upload Game to Device got stuck on
+"waiting for playdate disk". What works: on the Playdate, Settings > System >
+Reboot to Data Disk, then
+
+    rm -rf /Volumes/PLAYDATE/Games/NineToFive.pdx
+    cp -R NineToFive.pdx /Volumes/PLAYDATE/Games/
+    diskutil eject /Volumes/PLAYDATE
+
+Always run the real `pdc` after a change. Until now the code was only tested
+against a homemade stub, because the SDK wasn't available in that chat.
+
+## Status: 6 of 16 events built
+| Hour | Built | Still to build |
+|---|---|---|
+| 9 | Elevator Dash (`elevator`), Badge Swipe (`badge`) | |
+| 10 | Coffee Carry (`coffee`), Perfect Pour (`pour`) | |
+| 11 | | `awake`, `bingo` |
+| 12 | Microwave (`microwave`) | `fridge` |
+| 1 | | `pencil`, `stapler` |
+| 2 | Paper Plane (`plane`) | `archery` |
+| 3 | | `shredder`, `printer` |
+| 4 | | `chair`, `boss` |
+
+Hours with nothing built are skipped, and the clock spins past them. The
+README has the steps for adding an event.
+
+### Ideas for the rest (loose, not agreed in detail)
+- **awake** Stay Awake (crank): your head droops in a meeting; nudge it up.
+- **bingo** Buzzword Bingo (timing): press A when your word is said.
+- **fridge** Fridge Heist (D-pad): grab a lunch, move only when nobody looks.
+- **pencil** Pencil Sharpening (crank): steady pace, too fast snaps the tip.
+- **stapler** Stapler Sprint (rhythm): staple to a beat.
+- **archery** Rubber Band Archery (D-pad aim, crank tension, A to release):
+  hold too long and it snaps.
+- **shredder** Shredder Hurdles (crank to feed, B to reverse a jam): save your tie.
+- **printer** Printer Fight (timing): follow button prompts, then hit it.
+- **chair** Chair Sprint (alternate A and B to kick, crank to steer).
+- **boss** Dodge the Boss (D-pad): sneak out past the cubicles.
+
+11am was next. `images/coworker` (a friendly one and the boss) is drawn but
+currently unused, and would suit the meeting.
+
+## Design rules
+- Every event uses a different physical action, not just a different picture.
+- 20 to 40 seconds per event. Scores are always 0 to 1000, so days compare.
+- Two events per hour, picked at random, never the same `style` twice running
+  where avoidable. That is why each event has a `style` in `schedule.lua`.
+- **Random Shift** is new every time; **Today's Shift** is seeded by the date
+  and the same for everyone. So use the `rng` passed to `new(rng)` for anything
+  affecting difficulty, and `math.random` only for decoration. Today's Shift has
+  unlimited tries; one try a day was floated, not decided.
+- Later rounds change the rules, not just the speed (flashing timer, narrow
+  mug, sputtering pot), and a banner says so. A surprise with no explanation
+  reads as a bug: that happened with the microwave's timer.
+- Failing should be funny.
+
+### Decided, don't bring back
+- Judges holding score cards: an extra screen repeating the score.
+- Numbered medals after each event: a "2" looked like second place. Events get
+  a rubber-stamped grade (850 / 650 / 400 cutoffs). Medals are only at 5:00.
+- "Clock In" as a menu name: unclear.
+- Coworkers bumping you in Coffee Carry: replaced by noises that startle you.
+
+## Lessons learned
+- **Tilt:** `readAccelerometer()` gives gravity's direction, so x is positive
+  with the right side down. Don't map tilt straight to an angle: on real
+  hardware that made Coffee Carry unplayable, because it copies every wobble.
+  Tilt sets a *rate*, smoothed, measured from how it was held at the start.
+- **Test players must be imperfect.** Bots with steady hands hid that problem.
+  Add shake and about 0.4s of reaction lag, and compare with a player who
+  ignores the mechanic: doing nothing must score worst.
+- **Bitmap fonts:** the space character takes the first cell of the font image.
+  Leaving it out shifts every letter by one.
+- **Fonts are plain ASCII** and text doesn't wrap. Help lines fit about 236 px.
+- **Scene changes** through `Game.go` take effect next frame, so a scene always
+  updates before it draws.
+- **Numbers are 32-bit** on the Playdate, floats and integers. `Rng` keeps its
+  values small for that reason.
+
+## Art
+1-bit, 400 x 240, chunky outlines, dither for gray. `python3 art/make_art.py`
+(needs Pillow) redraws **every** image and overwrites hand-painted changes, so
+check `git status` first. The hero has a tuft of hair, round glasses and a tie.
+
+## Sound
+One line per sound in `sfx.lua`, generated unless it has `file = "name"`.
+`sh tools/add-sound.sh <download> <name>` converts a file (mono, 44.1 kHz, IMA
+ADPCM). Give each moment its own sound name; don't share one between events.
+
+## Test bots
+`tools/test` holds a Python stand-in for the Playdate that runs the real Lua and
+can save screenshots. Handy for balance and for catching crashes. It is not the
+real thing: it only knows the API calls used so far, and raises an error on any
+other, so add new ones to `playdate_stub.py` after checking the official docs.
+
+    cd tools/test
+    python3 -m venv .venv && .venv/bin/pip install lupa pillow
+    .venv/bin/python play_shifts.py      # six full shifts, screens in out/shift.png
+    .venv/bin/python balance_coffee.py   # shaky-handed coffee players
+
+Also `balance_9am.py`, `balance_10am.py`, `balance_plane.py` and
+`check_microwave.py`. When you add an event, teach `play_shifts.py` to play it.
+
+## Waiting on Tel
+- Coffee Carry after the tilt rebuild and the startle noises (phone, door,
+  sneeze, printer, fax): does it feel good on the real Playdate?
+- Paper Plane, Badge Swipe and Perfect Pour on a real crank: no feedback yet.
+- Real sound files. Best first picks: the coffee startles, `microwaveBeep`,
+  `elevatorDing`, `stamp`, `trip`.
+- Before release: final name (the logo is artwork, plus `source/pdxinfo`),
+  `author` and `bundleID` in `pdxinfo`, and a check for similar games.

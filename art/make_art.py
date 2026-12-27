@@ -1,0 +1,685 @@
+#!/usr/bin/env python3
+"""Draws every image in the game. Run from anywhere:  python3 art/make_art.py
+Needs Pillow. Edit a shape, run it again, rebuild. Or ignore this file and
+paint over the PNGs in source/images; just keep the names and sizes."""
+import math, os
+from PIL import Image, ImageDraw, ImageFilter
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(HERE, '..', 'source')
+K, W, T = (0, 0, 0, 255), (255, 255, 255, 255), (0, 0, 0, 0)
+BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+
+
+class Art:
+    """A transparent canvas with chunky outlined shapes. s scales everything."""
+    def __init__(self, w, h, bg=T, s=1.0, ox=0, oy=0, img=None):
+        self.im = img or Image.new('RGBA', (w, h), bg)
+        self.d = ImageDraw.Draw(self.im)
+        self.s, self.ox, self.oy = s, ox, oy
+
+    def at(self, ox, oy, s=1.0):
+        return Art(0, 0, s=s, ox=ox, oy=oy, img=self.im)
+
+    def p(self, pts):
+        return [(round(self.ox + x * self.s), round(self.oy + y * self.s)) for x, y in pts]
+
+    def b(self, box):
+        (a, b), (c, d) = self.p([(box[0], box[1]), (box[2], box[3])])
+        return [a, b, c, d]
+
+    def lw(self, w):
+        return max(1, round(w * self.s))
+
+    def shade(self, level, fn):
+        """Dither whatever fn draws. level 0..16 = how many of 16 pixels are black."""
+        m = Image.new('L', self.im.size, 0)
+        fn(ImageDraw.Draw(m))
+        mp, ip = m.load(), self.im.load()
+        x0, y0, x1, y1 = m.getbbox() or (0, 0, 0, 0)
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                if mp[x, y]:
+                    ip[x, y] = K if BAYER[y % 4][x % 4] < level else W
+
+    def rect(self, box, fill=W, o=3, r=0, shade=None):
+        b, r = self.b(box), self.lw(r) if r else 0
+        self.d.rounded_rectangle(b, r, fill=fill)
+        if shade is not None:
+            self.shade(shade, lambda d: d.rounded_rectangle(b, r, fill=255))
+        if o:
+            self.d.rounded_rectangle(b, r, outline=K, width=self.lw(o))
+
+    def oval(self, box, fill=W, o=3, shade=None):
+        b = self.b(box)
+        self.d.ellipse(b, fill=fill)
+        if shade is not None:
+            self.shade(shade, lambda d: d.ellipse(b, fill=255))
+        if o:
+            self.d.ellipse(b, outline=K, width=self.lw(o))
+
+    def dot(self, x, y, r, fill=K, o=0):
+        self.oval((x - r, y - r, x + r, y + r), fill, o)
+
+    def line(self, pts, w=3, fill=K):
+        q, w = self.p(pts), self.lw(w)
+        self.d.line(q, fill=fill, width=w, joint='curve')
+        if w > 3:
+            for x, y in q:
+                r = w / 2 - .5
+                self.d.ellipse([x - r, y - r, x + r, y + r], fill=fill)
+
+    def poly(self, pts, fill=W, o=3, shade=None):
+        q = self.p(pts)
+        self.d.polygon(q, fill=fill)
+        if shade is not None:
+            self.shade(shade, lambda d: d.polygon(q, fill=255))
+        if o:
+            self.d.line(q + [q[0], q[1]], fill=K, width=self.lw(o), joint='curve')
+
+    def arc(self, box, a, b, w=3, fill=K):
+        self.d.arc(self.b(box), a, b, fill=fill, width=self.lw(w))
+
+    def limb(self, pts, w=14, fill=W, shade=None):
+        self.line(pts, w)
+        self.line(pts, w - 6, fill)
+
+    def save(self, name, folder='images'):
+        path = os.path.join(SRC, folder, name + '.png')
+        a = self.im.getchannel('A')
+        if a.getextrema()[0] == 255:
+            self.im.convert('L').convert('1', dither=0).save(path)
+        else:
+            self.im.save(path)
+
+
+def sheet(frames, name):
+    w, h = frames[0].im.size
+    out = Image.new('RGBA', (w * len(frames), h), T)
+    for i, f in enumerate(frames):
+        out.paste(f.im, (i * w, 0))
+    out.save(os.path.join(SRC, 'images', f'{name}-table-{w}-{h}.png'))
+
+
+# ------------------------------------------------------------------ our hero
+def hero(a, pose, legs=False):
+    """Front view, drawn in a 110 x 140 box (waist up) or 110 x 200 (legs)."""
+    cx = 55
+    if legs:
+        for sx in (-1, 1):
+            a.line([(cx + 13 * sx, 134), (cx + 15 * sx, 180)], 20)
+            a.oval((cx + 15 * sx - 15 + 4 * sx, 176, cx + 15 * sx + 15 + 4 * sx, 192), K, 0)
+    arms = {
+        'idle':  [[(27, 88), (16, 112), (22, 134)], [(83, 88), (94, 112), (88, 134)]],
+        'tense': [[(27, 88), (12, 104), (34, 72)], [(83, 88), (98, 104), (76, 72)]],
+        'cheer': [[(27, 90), (10, 66), (12, 30)], [(83, 90), (100, 66), (98, 30)]],
+        'shock': [[(27, 90), (8, 86), (20, 54)], [(83, 90), (102, 86), (90, 54)]],
+        'torch': [[(27, 90), (14, 112), (32, 124)], [(83, 90), (100, 70), (100, 38)]],
+    }[pose]
+    behind = pose in ('idle', 'cheer', 'torch')
+    def draw_arms():
+        for pts in arms:
+            a.limb(pts, 16)
+            a.dot(*pts[-1], 8, W, 3)
+    if behind:
+        draw_arms()
+    # shirt, collar, tie
+    a.poly([(38, 74), (72, 74), (88, 88), (84, 140), (26, 140), (22, 88)])
+    a.poly([(50, 78), (60, 78), (64, 116), (55, 126), (46, 116)], K, 0)
+    for y in (90, 100, 110):
+        a.line([(49, y + 4), (61, y - 2)], 2, W)
+    a.poly([(38, 73), (55, 88), (72, 73), (55, 76)], W, 2)
+    a.rect((66, 98, 78, 112), W, 2)                       # pocket
+    a.line([(70, 92), (70, 102)], 2); a.line([(74, 90), (74, 102)], 2)
+    # head
+    a.dot(29, 46, 6, W, 3); a.dot(81, 46, 6, W, 3)
+    a.rect((30, 16, 80, 76), W, 3, r=20)
+    a.poly([(29, 38), (30, 18), (44, 7), (64, 6), (80, 17), (81, 38), (74, 28), (56, 24), (38, 28)], K, 0)
+    a.line([(52, 10), (46, 0)], 3); a.line([(58, 9), (62, 1)], 3)
+    # glasses
+    wide = pose == 'shock'
+    for x in (43, 67):
+        a.dot(x, 44, 10 if wide else 9, W, 3)
+        a.dot(x + (0 if pose != 'idle' else -2), 44 if pose != 'cheer' else 43, 2 if wide else 3)
+    a.line([(52, 44), (58, 44)], 3)
+    # face
+    if pose == 'idle':
+        a.line([(48, 63), (62, 63)], 3)
+    elif pose == 'tense':
+        a.rect((44, 59, 66, 67), W, 2)
+        for x in (50, 55, 60):
+            a.line([(x, 59), (x, 67)], 1)
+        a.poly([(87, 24), (92, 34), (86, 38), (82, 34)], W, 2)
+    elif pose == 'shock':
+        a.oval((47, 57, 63, 73), K, 0)
+    else:
+        a.d.pieslice(a.b((42, 50, 68, 72)), 0, 180, fill=K)
+        a.line([(48, 63), (62, 63)], 2, W)
+    if not behind:
+        draw_arms()
+
+
+# --------------------------------------------------------- side view thrower
+def thrower(pose):
+    a = Art(70, 84)
+    a.line([(33, 54), (24, 76)], 9); a.line([(35, 54), (46, 76)], 9)
+    a.line([(22, 78), (31, 78)], 6); a.line([(44, 78), (54, 78)], 6)
+    arm = {'windup': [(32, 38), (18, 42), (9, 31)], 'throw': [(35, 38), (50, 34), (62, 30)],
+           'watch': [(35, 38), (45, 46), (50, 24)]}[pose]
+    if pose == 'windup':
+        a.limb([(37, 38), (50, 32), (60, 26)], 9)
+    a.poly([(28, 32), (42, 32), (44, 56), (26, 56)], W, 2)
+    a.poly([(39, 34), (43, 36), (46, 50), (41, 50)], K, 0)
+    a.rect((24, 6, 47, 32), W, 2, r=9)
+    a.poly([(23, 20), (24, 8), (34, 2), (46, 6), (47, 13), (33, 13), (30, 22)], K, 0)
+    a.dot(42, 19, 5, W, 2); a.dot(43, 19, 1.5)
+    a.line([(37, 19), (30, 18)], 2)
+    a.line([(41, 27), (46, 27)], 2)
+    a.limb(arm, 9); a.dot(*arm[-1], 4, W, 2)
+    return a
+
+
+def halo(a):
+    """White edge around a sprite, to pop it off a busy wall."""
+    out = Image.new('RGBA', a.im.size, T)
+    out.paste(W, (0, 0), a.im.getchannel('A').filter(ImageFilter.MaxFilter(5)))
+    out.alpha_composite(a.im)
+    a.im = out
+    return a
+
+
+# --------------------------------------------------------------- paper plane
+def plane(deg):
+    a = Art(48, 48)
+    t = math.radians(-deg)
+    def r(pts):
+        return [(24 + x * math.cos(t) - y * math.sin(t), 24 + x * math.sin(t) + y * math.cos(t)) for x, y in pts]
+    a.poly(r([(20, -2), (-18, -11), (-13, -1)]), W, 2)            # far wing
+    a.poly(r([(20, -2), (-13, -1), (-11, 9), (-4, 5)]), W, 2, 8)  # keel
+    a.poly(r([(20, -2), (-20, 0), (-13, -5)]), W, 2)              # near wing
+    return halo(a)
+
+
+# --------------------------------------------------------------- backgrounds
+def breakroom():
+    a = Art(400, 240, W)
+    for y in range(8, 196, 24):                           # tiles
+        for x in range(-24 + (y // 24 % 2) * 24, 400, 48):
+            a.rect((x, y, x + 48, y + 24), W, 1)
+    a.shade(1, lambda d: d.rectangle((0, 0, 400, 30), fill=255))
+    # notice
+    a.rect((284, 10, 384, 62), W, 3)
+    a.dot(334, 15, 3)
+    # microwave
+    a.rect((10, 38, 264, 196), W, 4, r=10)
+    a.shade(4, lambda d: d.rectangle((18, 182, 256, 190), fill=255))
+    a.rect((22, 52, 166, 178), K, 0, r=8)
+    a.rect((32, 62, 156, 168), W, 0, r=6, shade=11)
+    a.rect((172, 52, 178, 178), W, 3, r=3)                # handle
+    a.rect((186, 52, 254, 88), K, 0, r=4)                 # display, drawn by code
+    for r in range(4):
+        for c in range(3):
+            x, y = 188 + c * 23, 96 + r * 17
+            a.rect((x, y, x + 18, y + 12), W, 2, r=3)
+    a.rect((188, 165, 252, 180), K, 0, r=4)
+    # counter
+    a.rect((-4, 196, 404, 208), W, 3)
+    a.rect((-4, 208, 404, 244), W, 0, shade=5)
+    a.line([(0, 208), (400, 208)], 2)
+    for x in (100, 200, 300):
+        a.line([(x, 210), (x, 240)], 2)
+    a.save('breakroom')
+
+
+def burrito(i, n=8):
+    a = Art(110, 54)
+    t = math.pi * i / n
+    c, s = math.cos(t), math.sin(t)
+    a.oval((3, 24, 107, 52), W, 3); a.oval((18, 29, 92, 47), W, 1)
+    x, y = 26 * c, 6 * s
+    A, B = (55 - x, 28 - y), (55 + x, 28 + y)
+    a.line([A, B], 30); a.line([A, B], 24, W)
+    for f in (-.55, 0, .55):                              # grill marks
+        px, py = 55 + x * f, 28 + y * f
+        a.line([(px - 4 * c - 1, py - 8), (px + 4 * c + 1, py + 7)], 3)
+    return a
+
+
+def office():
+    a = Art(400, 240, W)                                  # far wall, tiles sideways
+    a.shade(3, lambda d: d.rectangle((0, 0, 400, 17), fill=255))
+    a.line([(0, 18), (400, 18)], 2)
+    for x in (40, 240):
+        a.rect((x, 12, x + 110, 22), W, 2, r=2)
+    for x in (24, 224):                                   # windows with a skyline
+        a.rect((x, 44, x + 150, 126), W, 2)
+        for k, h in enumerate((30, 48, 22, 56, 38, 26)):
+            bx = x + 6 + k * 23
+            a.shade(2, lambda d: d.rectangle((bx, 124 - h, bx + 22, 124), fill=255))
+        a.line([(x + 75, 44), (x + 75, 126)], 2)
+        a.line([(x - 5, 128), (x + 155, 128)], 3)
+    a.save('office-far')
+    b = Art(480, 96)                                      # cubicles, tiles sideways
+    for i, x in enumerate((0, 120, 240, 360)):
+        b.rect((x, 26, x + 122, 100), W, 2, shade=2)
+        b.rect((x, 22, x + 122, 28), W, 2)
+        if i == 0:      # monitor over the wall
+            b.rect((x + 34, 0, x + 80, 24), W, 2, r=3); b.rect((x + 39, 4, x + 75, 19), K, 0)
+        elif i == 1:    # sleepy coworker
+            b.d.pieslice(b.b((x + 40, 2, x + 76, 42)), 180, 360, fill=K)
+        elif i == 2:    # plant
+            for q in (-16, -8, 0, 8, 16):
+                b.line([(x + 60, 24), (x + 60 + q, 4 + abs(q) / 2)], 4)
+            b.rect((x + 50, 14, x + 70, 24), W, 2)
+        else:           # sticky notes
+            for q in (24, 50, 76):
+                b.rect((x + q, 44, x + q + 16, 60), W, 2)
+                b.line([(x + q + 4, 50), (x + q + 12, 50)], 1)
+        b.line([(x, 24), (x, 96)], 3)
+    b.save('cubicles')
+    v = Art(44, 14)
+    v.rect((0, 2, 43, 13), W, 2, r=2)
+    for x in range(6, 40, 6):
+        v.line([(x, 5), (x, 10)], 2)
+    v.save('vent')
+
+
+def rays(a, cx, cy, level, n=20):
+    for i in range(0, n, 2):
+        t0, t1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        a.shade(level, lambda d: d.polygon([(cx, cy), (cx + 600 * math.cos(t0), cy + 600 * math.sin(t0)),
+                                            (cx + 600 * math.cos(t1), cy + 600 * math.sin(t1))], fill=255))
+
+
+# ---------------------------------------------------------------------- text
+from PIL import ImageFont
+def font(name, size):
+    return ImageFont.truetype(os.path.join(HERE, 'fonts', name + '.ttf'), size)
+
+def text(a, cx, y, s, name, size, fill=K, stroke=0, sf=W):
+    a.d.fontmode = '1'
+    f = font(name, size)
+    w = a.d.textlength(s, font=f)
+    a.d.text((round(cx - w / 2), y), s, font=f, fill=fill, stroke_width=stroke, stroke_fill=sf)
+
+def bitmap_font(out, name, size):
+    f = font(name, size)
+    chars = [chr(c) for c in range(33, 127)]
+    probe = ImageDraw.Draw(Image.new('1', (1, 1))); probe.fontmode = '1'
+    asc, desc = f.getmetrics()
+    top = min(probe.textbbox((0, 0), c, font=f)[1] for c in 'AQbdlkt0(|')
+    bot = max(probe.textbbox((0, 0), c, font=f)[3] for c in 'gjpqy(|')
+    cw, ch = max(math.ceil(probe.textlength(c, font=f)) for c in chars) + 1, bot - top
+    im = Image.new('RGBA', (cw * 16, ch * 6), T)
+    lines = ['tracking=0', f'space {round(f.getlength(" "))}']
+    for i, c in enumerate(chars, 1):                      # cell 0 stays blank: it's the space
+        cell = Image.new('RGBA', (cw, ch), T)             # own cell, so nothing bleeds
+        cd = ImageDraw.Draw(cell); cd.fontmode = '1'
+        cd.text((0, -top), c, font=f, fill=K)
+        im.paste(cell, (i % 16 * cw, i // 16 * ch))
+        lines.append(f'{c} {round(f.getlength(c))}')
+    im.save(os.path.join(SRC, 'fonts', f'{out}-table-{cw}-{ch}.png'))
+    open(os.path.join(SRC, 'fonts', out + '.fnt'), 'w').write('\n'.join(lines) + '\n')
+
+
+# -------------------------------------------------------- title and launcher
+def torch(a, x, y):
+    a.poly([(x - 9, y - 14), (x + 9, y - 14), (x + 5, y + 14), (x - 5, y + 14)], K, 0)
+    a.poly([(x, y - 48), (x + 14, y - 26), (x + 8, y - 14), (x - 8, y - 14), (x - 14, y - 28), (x - 6, y - 30)], W, 3)
+    a.poly([(x, y - 30), (x + 5, y - 21), (x, y - 16), (x - 5, y - 21)], K, 0)
+
+def title_art(a, tx, ty, size, hx, hy, hs):
+    h = a.at(hx, hy, hs)
+    torch(h, 100, 26)
+    hero(h, 'torch', legs=True)
+    text(a, tx, ty, '9 TO 5', 'lilita-one', size, K, 5)
+    text(a, tx, ty + round(size * .86), 'GAMES', 'lilita-one', size, K, 5)
+
+def title():
+    a = Art(400, 240, W)
+    rays(a, 312, 100, 3)
+    a.poly([(236, 206), (388, 206), (400, 244), (224, 244)], W, 4)
+    text(a, 312, 206, '1', 'lilita-one', 34)
+    title_art(a, 118, 2, 72, 250, 28, .94)
+    a.save('title')
+    c = Art(350, 155, W)
+    rays(c, 280, 70, 3)
+    title_art(c, 116, 8, 66, 226, 16, .9)
+    c.d.rectangle((0, 0, 349, 154), outline=K, width=3)
+    c.save('card', 'launcher')
+    i = Art(32, 32, W)
+    i.dot(16, 16, 15, W, 3); i.line([(16, 16), (16, 7)], 3); i.line([(16, 16), (22, 19)], 3)
+    i.save('icon', 'launcher')
+
+
+def clock():
+    a = Art(172, 172)
+    a.dot(86, 86, 84, K); a.dot(86, 86, 76, W)
+    for i in range(60):
+        t = math.radians(i * 6)
+        r = 66 if i % 5 == 0 else 70
+        a.line([(86 + r * math.sin(t), 86 - r * math.cos(t)), (86 + 73 * math.sin(t), 86 - 73 * math.cos(t))], 3 if i % 5 == 0 else 1)
+    for n in range(1, 13):
+        t = math.radians(n * 30)
+        text(a, 86 + 54 * math.sin(t), 86 - 54 * math.cos(t) - 14, str(n), 'jersey-25', 25)
+    a.save('clock')
+
+
+def medal(n):
+    a = Art(80, 110)
+    if n < 3:
+        a.poly([(16, 0), (34, 0), (48, 40), (34, 48)], W, 3, 10); a.poly([(64, 0), (46, 0), (32, 40), (46, 48)], W, 3, 4)
+        a.dot(40, 72, 34, W, 4); a.oval((14, 46, 66, 98), W, 2, (0, 4, 9)[n])
+        star = [(40 + r * math.sin(i * math.pi / 5), 73 - r * math.cos(i * math.pi / 5))
+                for i, r in enumerate([20, 9] * 5)]
+        a.poly(star, W, 3)
+    else:           # participation: a sad desk mug
+        a.arc((50, 50, 78, 86), 0, 360, 5)
+        a.rect((8, 36, 62, 100), W, 4, r=6)
+        a.dot(26, 62, 3); a.dot(44, 62, 3); a.arc((24, 74, 46, 92), 200, 340, 3)
+    return a
+
+
+# ----------------------------------------------------------- elevator dash
+def shrunk(im, w, h):
+    """Crisp black and white from a drawing made several times too big."""
+    alpha = im.getchannel('A').resize((w, h), Image.BOX).point(lambda v: 255 if v > 127 else 0)
+    flat = Image.new('RGBA', im.size, W); flat.alpha_composite(im)
+    ink = flat.convert('L').resize((w, h), Image.BOX).point(lambda v: 255 if v > 150 else 0)
+    out = Art(w, h)
+    out.im = Image.merge('RGBA', (ink, ink, ink, alpha))
+    return out
+
+
+def runner(pose, z=4):
+    """Side view with a briefcase. Drawn big, optionally turned, then shrunk."""
+    a = Art(90 * z, 90 * z, s=z, ox=10 * z, oy=6 * z)
+    legs = {
+        'run1': [[(33, 54), (22, 63), (10, 60)], [(35, 54), (46, 60), (50, 76)]],
+        'run2': [[(33, 54), (28, 66), (15, 72)], [(35, 54), (43, 64), (38, 78)]],
+        'run3': [[(33, 54), (38, 66), (34, 79)], [(35, 54), (33, 66), (21, 70)]],
+        'run4': [[(33, 54), (44, 60), (47, 77)], [(35, 54), (25, 64), (12, 63)]],
+        'jump': [[(33, 54), (20, 58), (9, 66)], [(35, 54), (48, 54), (60, 60)]],
+        'stand': [[(33, 54), (30, 66), (28, 78)], [(35, 54), (38, 66), (40, 78)]],
+    }
+    arms = {
+        'run1': ([(32, 38), (22, 46), (14, 40)], [(36, 38), (46, 46), (56, 38)]),
+        'run2': ([(32, 38), (25, 48), (20, 48)], [(36, 38), (42, 48), (50, 46)]),
+        'run3': ([(32, 38), (30, 49), (36, 52)], [(36, 38), (34, 49), (30, 52)]),
+        'run4': ([(32, 38), (40, 48), (50, 44)], [(36, 38), (26, 46), (18, 42)]),
+        'jump': ([(32, 36), (20, 30), (12, 22)], [(36, 36), (50, 30), (60, 22)]),
+        'stand': ([(32, 38), (26, 48), (26, 56)], [(36, 38), (42, 46), (46, 54)]),
+    }
+    base = {'dive': 'jump', 'trip': 'jump'}.get(pose, pose)
+    far, near = arms[base]
+    for leg in legs[base]:
+        a.line(leg, 8)
+        x, y = leg[-1]
+        a.line([(x, y + 1), (x + 8, y + 1)], 6)
+    hx, hy = far[-1]                                      # briefcase in the far hand
+    a.limb(far, 8)
+    a.rect((hx - 11, hy + 2, hx + 11, hy + 17), W, 2, r=2, shade=10); a.arc((hx - 4, hy - 3, hx + 4, hy + 6), 180, 360, 2)
+    a.poly([(28, 32), (42, 32), (44, 56), (26, 56)], W, 2)
+    if base == 'stand':
+        a.poly([(39, 34), (43, 36), (46, 50), (41, 50)], K, 0)
+    else:                                                 # tie streams over the shoulder
+        a.line([(38, 34), (24, 33), (10, 28)], 5)
+    a.rect((24, 6, 47, 32), W, 2, r=9)
+    a.poly([(23, 20), (24, 8), (34, 2), (46, 6), (47, 13), (33, 13), (30, 22)], K, 0)
+    a.dot(42, 19, 5, W, 2); a.dot(43, 19, 1.5)
+    a.line([(37, 19), (30, 18)], 2)
+    a.oval((40, 25, 46, 30), K, 0) if base == 'jump' else a.line([(41, 27), (46, 27)], 2)
+    a.limb(near, 8); a.dot(*near[-1], 4, W, 2)
+    im = a.im
+    if pose in ('dive', 'trip'):
+        im = im.rotate(-62 if pose == 'dive' else -98, Image.NEAREST, center=(45 * z, 48 * z))
+    return halo(shrunk(im, 90, 90))
+
+
+def person(b, kind):
+    """A coworker from the waist up. 0 is friendly, 1 is the boss."""
+    b.poly([(-20, 120), (-17, 66), (17, 66), (20, 120)], W, 2, 13 if kind else 0)
+    b.poly([(-7, 65), (7, 65), (0, 80)], W, 2)
+    if not kind:
+        b.dot(0, 28, 8, K)
+    b.rect((-14, 32, 14, 66), W, 2, r=9)
+    if kind:
+        b.poly([(-15, 44), (-14, 32), (0, 26), (14, 31), (15, 44), (9, 38), (-9, 38)], K, 0)
+        b.rect((-11, 44, -2, 50), K, 0); b.rect((2, 44, 11, 50), K, 0); b.line([(-11, 45), (11, 45)], 2)
+        b.line([(-4, 59), (5, 57)], 2)
+    else:
+        b.poly([(-15, 48), (-12, 33), (0, 29), (12, 33), (15, 48), (4, 39)], K, 0)
+        b.dot(-6, 50, 2); b.dot(6, 50, 2); b.arc((-5, 52, 5, 60), 20, 160, 2)
+
+
+def lobby():
+    a = Art(480, 206, W)                                  # tiles sideways
+    a.shade(2, lambda d: d.rectangle((0, 0, 480, 20), fill=255)); a.line([(0, 20), (480, 20)], 2)
+    for x in (0, 240):
+        a.rect((x + 4, 20, x + 34, 208), W, 2, shade=3)   # pillar
+        a.rect((x, 20, x + 38, 32), W, 2); a.rect((x, 190, x + 38, 210), W, 2)
+    a.rect((62, 60, 218, 128), W, 2)                      # company sign
+    a.rect((60, 154, 220, 210), W, 2, shade=2); a.rect((54, 148, 226, 156), W, 2)
+    a.rect((166, 124, 204, 148), W, 2, r=3); a.rect((171, 128, 199, 142), K, 0)
+    for q in (-20, -10, 0, 10, 20):                       # plant
+        a.line([(312, 176), (312 + q, 128 + abs(q))], 5)
+    a.poly([(296, 174), (328, 174), (323, 210), (301, 210)], W, 2, 9)
+    a.rect((354, 64, 452, 150), W, 3)                     # motivational poster
+    a.poly([(366, 122), (392, 84), (406, 102), (418, 88), (440, 122)], W, 2, 6)
+    a.save('lobby')
+    f = Art(152, 176)                                     # elevator front; the middle is see-through
+    f.rect((0, 0, 152, 180), W, 3)
+    f.d.rectangle((26, 58, 125, 176), fill=T)
+    f.d.rectangle((22, 54, 129, 180), outline=K, width=4)
+    f.rect((40, 12, 112, 44), K, 0, r=5)
+    f.poly([(52, 34), (60, 20), (68, 34)], W, 0); text(f, 90, 14, '9', 'lilita-one', 26, W)
+    f.rect((135, 100, 147, 126), W, 2, r=3); f.dot(141, 108, 3); f.dot(141, 118, 3)
+    f.d.rectangle((26, 58, 125, 176), fill=T)
+    f.save('lift-front')
+    b = Art(100, 118, W)                                  # inside, with company
+    b.shade(5, lambda d: d.rectangle((0, 0, 100, 118), fill=255))
+    b.rect((0, 72, 100, 77), W, 2)
+    person(b.at(22, 0), 0); person(b.at(78, 0), 1)
+    b.save('lift-inside')
+    w = Art(36, 40)                                       # wet floor sign
+    w.poly([(12, 2), (24, 2), (34, 38), (2, 38)], W, 3)
+    w.poly([(18, 10), (25, 26), (11, 26)], K, 0); w.line([(18, 15), (18, 20)], 2, W); w.dot(18, 23, 1, W)
+    w.save('wet-floor')
+
+
+# ------------------------------------------------------------- badge swipe
+def badge_reader():
+    a = Art(400, 240, W)
+    a.shade(2, lambda d: d.rectangle((0, 0, 400, 240), fill=255))
+    a.rect((-4, -4, 176, 244), W, 3)                      # wall plate
+    for x, y in ((12, 48), (164, 48), (12, 228), (164, 228)):
+        a.dot(x, y, 4, W, 2); a.line([(x - 2, y - 2), (x + 2, y + 2)], 1)
+    a.rect((28, 46, 148, 232), K, 0, r=12)                # reader
+    a.rect((36, 54, 140, 84), W, 0, r=5)                  # its screen, text drawn by code
+    a.rect((88, 92, 100, 224), W, 0, shade=13)            # the slot
+    a.rect((184, 44, 392, 180), W, 3, r=8)                # gauge panel
+    a.save('reader')
+    c = Art(74, 62)                                       # employee card
+    c.rect((0, 0, 73, 61), W, 3, r=6)
+    c.rect((0, 8, 73, 18), K, 0)
+    c.rect((7, 24, 31, 54), W, 2)
+    h = c.at(5, 25, .26); hero(h, 'idle')
+    c.line([(38, 28), (64, 28)], 3); c.line([(38, 36), (58, 36)], 2); c.line([(38, 43), (62, 43)], 2); c.line([(38, 50), (52, 50)], 2)
+    c.save('id-card')
+
+
+# ------------------------------------------------------- coffee carry, pour
+def glass_mug():
+    """Inside is see-through: x 24 to 134, y 8 to 118. The game fills it in."""
+    a = Art(290, 170)
+    a.poly([(176, 172), (168, 120), (186, 92), (212, 96), (294, 136), (294, 172)], W, 3, 3)   # sleeve
+    a.arc((116, 24, 182, 98), 0, 360, 18); a.arc((119, 27, 179, 95), 0, 360, 12, W)       # handle
+    a.d.rectangle((24, 0, 134, 118), fill=T)
+    a.line([(21, 4), (21, 124), (137, 124), (137, 4)], 7)
+    a.d.rectangle((24, 0, 133, 118), fill=T)
+    a.rect((18, 118, 140, 132), W, 3, r=4)
+    for i, y in enumerate((38, 55, 72, 88)):                                             # fingers
+        a.rect((150, y - 8, 192 - abs(i - 1) * 3, y + 9), W, 3, r=8)
+    a.rect((168, 26, 184, 58), W, 3, r=8)                                                # thumb
+    a.save('glass-mug')
+
+
+def coworkers():
+    fr = []
+    for kind in (0, 1):
+        a = Art(100, 190)
+        person(a.at(50, -36, 1.9), kind)
+        fr.append(halo(a))
+    sheet(fr, 'coworker')
+
+
+def pot(deg, z=3):
+    """Coffee pot, tipped deg clockwise about its middle. Spout tip is at (46, -40)."""
+    a = Art(170 * z, 170 * z, s=z, ox=85 * z, oy=85 * z)
+    a.line([(-26, -34), (-58, -34), (-58, 16), (-36, 22)], 13); a.line([(-26, -34), (-58, -34), (-58, 16), (-36, 22)], 5, W)
+    a.poly([(20, -40), (46, -43), (46, -38), (28, -20)], K, 3)                           # spout
+    a.poly([(-26, -40), (28, -40), (24, -26), (42, 4), (40, 34), (30, 42), (-32, 42), (-42, 34), (-44, 4), (-26, -26)], K, 4)
+    a.rect((-30, -52, 24, -42), K, 0, r=3); a.rect((-10, -60, 4, -50), K, 0, r=3)        # lid
+    a.rect((-43, 4, 41, 20), W, 0)
+    a.line([(-28, -16), (-34, -4)], 4, W); a.line([(-34, 26), (-32, 34)], 4, W)
+    a.line([(-26, -41), (26, -41)], 2, W)
+    return halo(shrunk(a.im.rotate(-deg, Image.NEAREST), 170, 170))
+
+
+def coffee_bar():
+    a = Art(400, 240, W)
+    for y in range(8, 200, 24):
+        for x in range(-24 + (y // 24 % 2) * 24, 400, 48):
+            a.rect((x, y, x + 48, y + 24), W, 1)
+    a.rect((14, 62, 104, 200), W, 3, r=5, shade=5)        # coffee machine
+    a.rect((14, 62, 104, 96), W, 3, r=5)
+    a.dot(32, 79, 7, K); a.rect((48, 73, 92, 85), K, 0, r=2)
+    a.rect((26, 106, 92, 178), W, 3, r=3); a.rect((48, 106, 70, 116), K, 0)
+    a.rect((20, 186, 98, 194), K, 0, r=3)
+    a.rect((352, 128, 388, 200), W, 3); a.rect((348, 122, 392, 134), W, 3, r=3)   # paper cups
+    for y in (108, 114):
+        a.rect((354, y, 386, y + 8), W, 2)
+    a.rect((-4, 200, 404, 211), W, 3)
+    a.rect((-4, 211, 404, 244), W, 0, shade=5); a.line([(0, 211), (400, 211)], 2)
+    a.save('coffee-bar')
+
+
+def startles():
+    """Things that make you jump: phone, door, sneeze, printer, fax."""
+    a = Art(76, 76)
+    a.rect((10, 36, 66, 72), W, 3, r=6, shade=3)
+    a.rect((24, 42, 52, 66), W, 2, r=3)
+    for y in (48, 54, 60):
+        for x in (31, 38, 45):
+            a.dot(x, y, 2)
+    a.line([(14, 30), (14, 24), (62, 24), (62, 30)], 11); a.line([(16, 22), (60, 22)], 5, W)
+    b = Art(76, 76)
+    b.rect((8, 0, 68, 80), W, 3)
+    b.poly([(14, 6), (50, 12), (50, 76), (14, 76)], W, 3, 4); b.rect((21, 18, 43, 38), W, 2)
+    b.dot(44, 48, 4, W, 2)
+    c = Art(76, 76)
+    c.poly([(8, 80), (14, 56), (62, 56), (68, 80)], W, 3, 6)
+    c.rect((20, 14, 56, 60), W, 3, r=12)
+    c.poly([(18, 34), (20, 14), (34, 5), (52, 9), (58, 32), (48, 22), (28, 24)], K, 0)
+    c.line([(26, 33), (33, 36)], 3); c.line([(43, 36), (50, 33)], 3)                    # eyes screwed shut
+    c.oval((31, 43, 47, 56), K, 0)
+    d = Art(76, 76)
+    d.rect((18, 6, 58, 32), W, 3); d.line([(25, 14), (51, 14)], 2); d.line([(25, 21), (45, 21)], 2)
+    d.rect((6, 30, 70, 66), W, 3, r=5, shade=4)
+    d.rect((14, 46, 62, 54), K, 0); d.dot(60, 38, 3, W, 2)
+    d.poly([(20, 52), (56, 52), (60, 74), (48, 68), (40, 75), (28, 68), (16, 74)], W, 2)  # chewed page
+    f = Art(76, 76)
+    f.poly([(32, 38), (30, 8), (36, 3), (62, 3), (58, 10), (62, 38)], W, 3)              # page curling out
+    for y in (14, 21, 28):
+        f.line([(38, y), (54, y)], 2)
+    f.poly([(6, 40), (68, 34), (72, 72), (4, 72)], W, 3, 2)
+    f.line([(14, 40), (14, 64)], 13); f.line([(14, 44), (14, 60)], 5, W)                  # handset on the side
+    f.rect((28, 44, 64, 52), K, 0, r=2)
+    for y in (58, 65):
+        for x in (32, 40, 48):
+            f.dot(x, y, 2.4)
+    f.dot(60, 61, 4, K)
+    sheet([halo(x) for x in (a, b, c, d, f)], 'startle')
+    e = Art(140, 84)                                      # comic burst
+    pts = []
+    for i in range(28):
+        t = 2 * math.pi * i / 28
+        r = 1 if i % 2 == 0 else .74
+        pts.append((70 + 67 * r * math.cos(t), 42 + 40 * r * math.sin(t)))
+    e.poly(pts, W, 3)
+    e.save('burst')
+
+
+def badges_10am():
+    a = Art(132, 132)
+    a.dot(66, 66, 65, K)
+    a.poly([(34, 46), (86, 46), (82, 102), (38, 102)], W, 0)
+    a.arc((74, 54, 108, 88), 0, 360, 7, W); a.poly([(41, 66), (82, 56), (78, 97), (43, 97)], K, 0)
+    for x, y in ((30, 34), (22, 48), (96, 34)):
+        a.poly([(x, y - 9), (x + 5, y + 1), (x, y + 6), (x - 5, y + 1)], W, 0)
+    a.save('badge-coffee')
+    a = Art(132, 132)
+    a.dot(66, 66, 65, K)
+    a.poly([(22, 44), (44, 22), (74, 40), (84, 34), (82, 52), (62, 70), (40, 72)], W, 0)
+    a.line([(26, 40), (14, 58), (30, 74), (40, 68)], 6, W)
+    a.rect((80, 52, 85, 92), W, 0)
+    a.poly([(60, 72), (106, 72), (102, 112), (64, 112)], W, 0); a.poly([(66, 76), (100, 76), (99, 84), (67, 84)], K, 0)
+    a.rect((80, 72, 85, 86), W, 0)
+    a.save('badge-pour')
+
+
+def badges_9am():
+    a = Art(132, 132)
+    a.dot(66, 66, 65, K)
+    a.dot(52, 38, 11, W)
+    a.line([(50, 56), (44, 78)], 15, W)
+    a.line([(44, 80), (62, 88), (58, 106)], 9, W); a.line([(42, 80), (32, 94), (16, 92)], 9, W)
+    a.line([(52, 58), (66, 66), (78, 56)], 8, W); a.line([(46, 58), (32, 58), (24, 70)], 8, W)
+    a.rect((90, 34, 98, 108), W, 0); a.rect((102, 34, 110, 108), W, 0)
+    a.save('badge-elevator')
+    a = Art(132, 132)
+    a.dot(66, 66, 65, K)
+    a.rect((26, 26, 54, 106), W, 0, r=6); a.rect((44, 34, 49, 98), K, 0)
+    a.rect((46, 48, 108, 90), W, 0, r=5); a.rect((46, 55, 108, 63), K, 0)
+    a.dot(62, 76, 6, K); a.line([(76, 72), (98, 72)], 3); a.line([(76, 80), (92, 80)], 3)
+    a.line([(78, 16), (78, 38)], 5, W); a.poly([(68, 32), (88, 32), (78, 43)], W, 0)
+    a.save('badge-badge')
+
+
+def badges():
+    a = Art(132, 132)                                     # microwave pictogram
+    a.dot(66, 66, 65, K)
+    a.rect((22, 42, 110, 96), W, 0, r=8); a.rect((29, 49, 82, 89), K, 0, r=5)
+    a.line([(42, 74), (68, 74)], 17, W); a.line([(50, 68), (47, 80)], 3); a.line([(61, 68), (58, 80)], 3)
+    a.rect((88, 50, 104, 60), K, 0)
+    for y in (68, 78, 88):
+        a.dot(91, y, 3); a.dot(101, y, 3)
+    a.save('badge-microwave')
+    a = Art(132, 132)                                     # thrower pictogram
+    a.dot(66, 66, 65, K)
+    a.dot(48, 42, 11, W)
+    a.line([(46, 62), (44, 84)], 15, W)
+    a.line([(44, 86), (58, 98), (54, 114)], 9, W); a.line([(43, 86), (32, 98), (22, 106)], 9, W)
+    a.line([(49, 62), (66, 58), (78, 46)], 8, W); a.line([(43, 62), (30, 70), (22, 60)], 8, W)
+    a.poly([(118, 38), (82, 28), (92, 40), (90, 52), (98, 45)], W, 0); a.line([(116, 38), (92, 41)], 2)
+    a.save('badge-plane')
+
+
+if __name__ == '__main__':
+    title(); clock(); breakroom(); office(); badges()
+    lobby(); badge_reader(); badges_9am()
+    glass_mug(); coworkers(); coffee_bar(); startles(); badges_10am()
+    sheet([pot(d) for d in range(0, 86, 5)], 'pot')
+    sheet([runner(p) for p in ('run1', 'run2', 'run3', 'run4', 'jump', 'dive', 'trip', 'stand')], 'runner')
+    fr = []
+    for p in ('idle', 'tense', 'cheer', 'shock'):
+        a = Art(110, 140); hero(a, p); fr.append(a)
+    sheet(fr, 'hero')
+    sheet([thrower(p) for p in ('windup', 'throw', 'watch')], 'thrower')
+    sheet([plane(d) for d in range(-90, 91, 10)], 'plane')
+    sheet([burrito(i) for i in range(8)], 'burrito')
+    sheet([medal(i) for i in range(4)], 'medal')
+    bitmap_font('tiny', 'jersey-15', 15)
+    bitmap_font('small', 'jersey-20', 20)
+    bitmap_font('body', 'jersey-25', 25)
+    bitmap_font('big', 'lilita-one', 44)
+    bitmap_font('sign', 'lilita-one', 22)

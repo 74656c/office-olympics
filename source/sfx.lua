@@ -1,0 +1,146 @@
+-- Every sound in the game, one line each. Change them here.
+--
+-- TO USE A SOUND FILE INSTEAD OF A GENERATED SOUND
+--   1. Put a .wav in source/sounds (tools/add-sound.sh converts anything)
+--   2. Add file = "its-name" to that sound's line:
+--
+--        trip = { file = "trip", volume = 0.8, wave = "noise", pitch = 120, length = 0.1 },
+--
+--   To go back, delete the file = part. The generated version stays as the
+--   backup: if the file can't be loaded, you hear that instead, and the
+--   Simulator's console says why.
+--
+-- volume  0 to 1, for files and generated sounds alike
+-- wave    "square", "triangle" or "noise"
+-- pitch   in Hz, higher = higher
+-- length  in seconds
+-- notes   a little tune: { start time, pitch, length }, ...
+
+local FANFARE = { { 0, 392, .12 }, { .15, 523, .12 }, { .3, 659, .12 }, { .45, 784, .3 }, { .8, 659, .12 }, { .95, 784, .6 } }
+local SAD = { { 0, 392, .25 }, { .3, 370, .25 }, { .6, 349, .25 }, { .9, 330, .7 } }
+
+Sounds = {
+    -- Menus and the day
+    menuMove = { volume = 0.15, wave = "square", pitch = 440, length = 0.03 },
+    menuSelect = { volume = 0.2, wave = "square", pitch = 660, length = 0.06 },
+    clockTick = { volume = 0.15, wave = "noise", pitch = 2000, length = 0.01 },
+    stamp = { volume = 0.5, wave = "noise", pitch = 120, length = 0.1 },
+    gradeBest = { volume = 0.5, wave = "triangle", notes = FANFARE }, -- Exceeds Expectations
+    gradeWorst = { volume = 0.5, wave = "triangle", notes = SAD },    -- See Me
+    dayGood = { volume = 0.5, wave = "triangle", notes = FANFARE },   -- 5:00, with a medal
+    dayBad = { volume = 0.5, wave = "triangle", notes = SAD },        -- 5:00, with the mug
+
+    -- Elevator
+    runStart = { volume = 0.2, wave = "square", pitch = 660, length = 0.06 },
+    footstep = { volume = 0.12, wave = "noise", pitch = 300, length = 0.02 },
+    jump = { volume = 0.3, wave = "triangle", pitch = 520, length = 0.12 },
+    jumpLand = { volume = 0.15, wave = "noise", pitch = 2000, length = 0.01 },
+    trip = { volume = 0.5, wave = "noise", pitch = 120, length = 0.1 },
+    dive = { volume = 0.4, wave = "noise", pitch = 600, length = 0.25 },
+    hitDoorframe = { volume = 0.5, wave = "noise", pitch = 120, length = 0.1 },
+    elevatorDing = { volume = 0.6, wave = "triangle", pitch = 1568, length = 0.5 },
+    missedElevator = { volume = 0.5, wave = "triangle", notes = SAD },
+
+    -- Badge Swipe
+    cardSlide = { volume = 0.15, wave = "noise", pitch = 2000, length = 0.01 }, -- 16 times a swipe
+    accessGranted = { volume = 0.6, wave = "triangle", pitch = 1568, length = 0.5 },
+    accessDenied = { volume = 0.4, wave = "square", pitch = 110, length = 0.4 },
+
+    -- Coffee Carry
+    coffeeStep = { volume = 0.1, wave = "noise", pitch = 250, length = 0.02 },
+    coffeeSpill = { volume = 0.25, wave = "noise", pitch = 1400, length = 0.05 }, -- repeats while spilling
+    -- The things that make you jump, and the quiet warning before each one
+    warnPhone = { volume = 0.2, wave = "square", pitch = 90, length = 0.25 },
+    warnDoor = { volume = 0.2, wave = "triangle", notes = { { 0, 300, .1 }, { .12, 330, .1 }, { .24, 370, .15 } } },
+    warnSneeze = { volume = 0.25, wave = "triangle", notes = { { 0, 500, .1 }, { .3, 600, .12 } } },
+    warnPrinter = { volume = 0.15, wave = "noise", pitch = 500, length = 0.4 },
+    warnFax = { volume = 0.2, wave = "square", notes = { { 0, 700, .06 }, { .12, 1200, .06 }, { .24, 850, .06 }, { .36, 1350, .06 } } }, -- dialing
+    startlePhone = { volume = 0.6, wave = "square", notes = { { 0, 1300, .05 }, { .07, 1600, .05 }, { .14, 1300, .05 }, { .21, 1600, .05 }, { .28, 1300, .05 }, { .35, 1600, .05 } } },
+    startleDoor = { volume = 0.8, wave = "noise", pitch = 90, length = 0.2 },
+    startleSneeze = { volume = 0.6, wave = "noise", pitch = 1800, length = 0.25 },
+    startlePrinter = { volume = 0.6, wave = "square", pitch = 60, length = 0.4 },
+    startleFax = { volume = 0.5, wave = "square", notes = { { 0, 2100, .12 }, { .13, 1100, .05 }, { .19, 2400, .05 }, { .25, 1300, .05 }, { .31, 2600, .05 }, { .37, 1700, .15 } } },
+    coffeeDelivered = { volume = 0.6, wave = "triangle", pitch = 1568, length = 0.5 },
+    coffeeRuined = { volume = 0.5, wave = "triangle", notes = SAD },
+
+    -- Perfect Pour
+    pourGlug = { volume = 0.2, wave = "triangle", pitch = 180, length = 0.05 }, -- repeats while pouring
+    pourGood = { volume = 0.6, wave = "triangle", pitch = 1568, length = 0.5 },
+    pourBad = { volume = 0.4, wave = "square", pitch = 110, length = 0.4 },
+    pourOverflow = { volume = 0.5, wave = "noise", pitch = 800, length = 0.4 },
+
+    -- Microwave
+    microwaveOpen = { volume = 0.6, wave = "triangle", pitch = 1568, length = 0.5 },
+    microwaveBeep = { volume = 0.5, wave = "square", pitch = 988, length = 0.9 },
+    displayBuzz = { volume = 0.25, wave = "square", pitch = 70, length = 0.05 }, -- each time it cuts out
+
+    -- Paper Plane
+    planeThrow = { volume = 0.4, wave = "noise", pitch = 600, length = 0.25 },
+    ventLift = { volume = 0.3, wave = "triangle", pitch = 520, length = 0.12 },
+    hitCeiling = { volume = 0.5, wave = "noise", pitch = 120, length = 0.1 },
+    planeLand = { volume = 0.5, wave = "noise", pitch = 120, length = 0.1 },
+}
+
+-- The machinery. Nothing below here needs editing to change a sound. ----
+
+local snd <const> = playdate.sound
+
+local synths = {
+    square = snd.synth.new(snd.kWaveSquare),
+    triangle = snd.synth.new(snd.kWaveTriangle),
+    noise = snd.synth.new(snd.kWaveNoise),
+}
+synths.square:setADSR(0, 0.05, 0.6, 0.05)
+synths.triangle:setADSR(0, 0.08, 0.5, 0.1)
+synths.noise:setADSR(0, 0.1, 0.2, 0.1)
+
+local players = {} -- sound name -> loaded file
+local queue = {}   -- tune notes waiting to play
+
+-- Load the files up front, so nothing stutters mid-game
+for name, s in pairs(Sounds) do
+    if s.file then
+        local path = "sounds/" .. s.file:gsub("%.%w+$", "") -- "trip.wav" works too
+        local player, problem = snd.sampleplayer.new(path)
+        if player then
+            player:setVolume(s.volume or 1)
+            players[name] = player
+        else
+            print("SOUND NOT LOADED: " .. name .. " (" .. path .. ") " .. tostring(problem))
+        end
+    end
+end
+
+Sfx = {}
+
+function Sfx.play(name)
+    local s = Sounds[name]
+    if not s then error("There is no sound called " .. tostring(name) .. " in sfx.lua") end
+    if players[name] then
+        players[name]:play()
+    elseif s.notes then
+        queue = {}
+        for i, n in ipairs(s.notes) do
+            queue[i] = { wait = n[1], pitch = n[2], length = n[3], sound = s }
+        end
+    elseif s.wave then
+        synths[s.wave]:playNote(s.pitch, s.volume, s.length)
+    end
+end
+
+function Sfx.update(dt)
+    for i = #queue, 1, -1 do
+        local n = queue[i]
+        n.wait = n.wait - dt
+        if n.wait <= 0 then
+            synths[n.sound.wave]:playNote(n.pitch, n.sound.volume, n.length)
+            table.remove(queue, i)
+        end
+    end
+end
+
+-- Cut off tunes and files that are still playing
+function Sfx.hush()
+    queue = {}
+    for _, player in pairs(players) do player:stop() end
+end
