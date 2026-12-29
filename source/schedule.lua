@@ -12,7 +12,7 @@ Schedule.slots = {
     { hour = 1,  events = { { id = "pencil", style = "crank" },     { id = "stapler", style = "rhythm" } } },
     { hour = 2,  events = { { id = "plane", style = "crank" },      { id = "archery", style = "aim" } } },
     { hour = 3,  events = { { id = "shredder", style = "crank" },   { id = "printer", style = "timing" } } },
-    { hour = 4,  events = { { id = "chair", style = "mash" },       { id = "boss", style = "dpad" } } },
+    { hour = 4,  events = { { id = "chair", style = "crank" },      { id = "boss", style = "dpad" } } },
 }
 
 Schedule.classes = {}

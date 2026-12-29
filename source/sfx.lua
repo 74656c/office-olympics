@@ -42,9 +42,11 @@ Sounds = {
     missedElevator = { volume = 0.5, wave = "triangle", notes = SAD },
 
     -- Badge Swipe
-    cardSlide = { volume = 0.15, wave = "noise", pitch = 2000, length = 0.01 }, -- 16 times a swipe
+    cardSlide = { volume = 0.15, wave = "noise", pitch = 2000, length = 0.01 }, -- as the card moves along
     accessGranted = { volume = 0.6, wave = "triangle", pitch = 1568, length = 0.5 },
     accessDenied = { volume = 0.4, wave = "square", pitch = 110, length = 0.4 },
+    cardJam = { volume = 0.25, wave = "square", pitch = 85, length = 0.12 },     -- repeats while you get it wrong
+    helperTalk = { volume = 0.25, wave = "triangle", notes = { { 0, 330, .05 }, { .08, 392, .05 }, { .16, 349, .07 } } }, -- each new line
 
     -- Coffee Carry
     coffeeStep = { volume = 0.1, wave = "noise", pitch = 250, length = 0.02 },
@@ -55,11 +57,13 @@ Sounds = {
     warnSneeze = { volume = 0.25, wave = "triangle", notes = { { 0, 500, .1 }, { .3, 600, .12 } } },
     warnPrinter = { volume = 0.15, wave = "noise", pitch = 500, length = 0.4 },
     warnFax = { volume = 0.2, wave = "square", notes = { { 0, 700, .06 }, { .12, 1200, .06 }, { .24, 850, .06 }, { .36, 1350, .06 } } }, -- dialing
-    startlePhone = { volume = 0.6, wave = "square", notes = { { 0, 1300, .05 }, { .07, 1600, .05 }, { .14, 1300, .05 }, { .21, 1600, .05 }, { .28, 1300, .05 }, { .35, 1600, .05 } } },
+    warnElevator = { volume = 0.35, wave = "triangle", notes = { { 0, 110, .3 }, { .3, 123, .3 }, { .6, 139, .4 } } }, -- rising hum
+    startlePhone = { file="phonering", volume = 0.6, wave = "square", notes = { { 0, 1300, .05 }, { .07, 1600, .05 }, { .14, 1300, .05 }, { .21, 1600, .05 }, { .28, 1300, .05 }, { .35, 1600, .05 } } },
     startleDoor = { volume = 0.8, wave = "noise", pitch = 90, length = 0.2 },
-    startleSneeze = { volume = 0.6, wave = "noise", pitch = 1800, length = 0.25 },
+    startleSneeze = { file="sneeze", volume = 0.6, wave = "noise", pitch = 1800, length = 0.25 },
     startlePrinter = { volume = 0.6, wave = "square", pitch = 60, length = 0.4 },
-    startleFax = { volume = 0.5, wave = "square", notes = { { 0, 2100, .12 }, { .13, 1100, .05 }, { .19, 2400, .05 }, { .25, 1300, .05 }, { .31, 2600, .05 }, { .37, 1700, .15 } } },
+    startleFax = { file="fax", volume = 0.5, wave = "square", notes = { { 0, 2100, .12 }, { .13, 1100, .05 }, { .19, 2400, .05 }, { .25, 1300, .05 }, { .31, 2600, .05 }, { .37, 1700, .15 } } },
+    startleElevator = { volume = 0.9, wave = "triangle", pitch = 2093, length = 0.6 },
     coffeeDelivered = { volume = 0.6, wave = "triangle", pitch = 1568, length = 0.5 },
     coffeeRuined = { volume = 0.5, wave = "triangle", notes = SAD },
 
@@ -74,11 +78,29 @@ Sounds = {
     microwaveBeep = { volume = 0.5, wave = "square", pitch = 988, length = 0.9 },
     displayBuzz = { volume = 0.25, wave = "square", pitch = 70, length = 0.05 }, -- each time it cuts out
 
+    -- Pencil Sharpening
+    pencilGrind = { volume = 0.15, wave = "noise", pitch = 900, length = 0.04 },  -- repeats as you crank
+    pencilCreak = { volume = 0.3, wave = "square", pitch = 140, length = 0.03 },  -- repeats when it's about to snap
+    pencilSnap = { volume = 0.7, wave = "noise", pitch = 1500, length = 0.08 },
+    pencilSharp = { volume = 0.5, wave = "triangle", pitch = 1568, length = 0.2 },  -- each one finished
+    pencilTimeUp = { volume = 0.5, wave = "triangle", notes = { { 0, 784, .12 }, { .15, 1047, .3 } } },
+    pencilNone = { volume = 0.4, wave = "square", pitch = 110, length = 0.4 },      -- time's up, none done
+
     -- Paper Plane
     planeThrow = { volume = 0.4, wave = "noise", pitch = 600, length = 0.25 },
     ventLift = { volume = 0.3, wave = "triangle", pitch = 520, length = 0.12 },
     hitCeiling = { volume = 0.5, wave = "noise", pitch = 120, length = 0.1 },
     planeLand = { volume = 0.5, wave = "noise", pitch = 120, length = 0.1 },
+
+    -- Chair Sprint
+    chairKick = { volume = 0.35, wave = "noise", pitch = 420, length = 0.12 },
+    chairKickWeak = { volume = 0.12, wave = "noise", pitch = 700, length = 0.04 }, -- kicked again too soon
+    chairBump = { volume = 0.25, wave = "noise", pitch = 160, length = 0.05 },     -- the walls
+    chairCrash = { volume = 0.6, wave = "noise", pitch = 90, length = 0.2 },
+    chairHitPerson = { volume = 0.5, wave = "square", notes = { { 0, 300, .06 }, { .08, 220, .12 } } },
+    chairNewFloor = { volume = 0.3, wave = "triangle", notes = { { 0, 523, .06 }, { .08, 659, .08 } } },
+    chairFinish = { volume = 0.5, wave = "triangle", notes = FANFARE },
+    chairTooLate = { volume = 0.5, wave = "triangle", notes = SAD },
 }
 
 -- The machinery. Nothing below here needs editing to change a sound. ----

@@ -24,6 +24,7 @@ local STARTLES = {
     { words = S.sneeze, warn = "warnSneeze", bang = "startleSneeze" },
     { words = S.printer, warn = "warnPrinter", bang = "startlePrinter" },
     { words = S.fax, warn = "warnFax", bang = "startleFax" },
+    { words = S.elevator, warn = "warnElevator", bang = "startleElevator" },
 }
 
 -- Tuning --------------------------------------------------------------

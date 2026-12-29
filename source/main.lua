@@ -15,7 +15,9 @@ import "events/badge"
 import "events/coffee"
 import "events/pour"
 import "events/microwave"
+import "events/pencil"
 import "events/plane"
+import "events/chair"
 import "game"
 
 playdate.display.setRefreshRate(50)

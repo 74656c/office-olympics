@@ -505,6 +505,14 @@ def badge_reader():
     h = c.at(5, 25, .26); hero(h, 'idle')
     c.line([(38, 28), (64, 28)], 3); c.line([(38, 36), (58, 36)], 2); c.line([(38, 43), (62, 43)], 2); c.line([(38, 50), (52, 50)], 2)
     c.save('id-card')
+    c = Art(150, 100)                                     # the same card, close up
+    c.rect((0, 0, 149, 99), W, 4, r=10)
+    c.rect((0, 12, 149, 26), K, 0)
+    c.rect((12, 36, 58, 90), W, 3)
+    photo = Art(43, 51); hero(photo.at(1, 2, .38), 'idle')
+    c.im.alpha_composite(photo.im, (14, 38)); c.rect((12, 36, 58, 90), None, 3)
+    c.line([(72, 44), (134, 44)], 5); c.line([(72, 57), (120, 57)], 3); c.line([(72, 68), (128, 68)], 3); c.line([(72, 79), (106, 79)], 3)
+    c.save('id-card-big')
 
 
 # ------------------------------------------------------- coffee carry, pour
@@ -564,7 +572,7 @@ def coffee_bar():
 
 
 def startles():
-    """Things that make you jump: phone, door, sneeze, printer, fax."""
+    """Things that make you jump: phone, door, sneeze, printer, fax, elevator."""
     a = Art(76, 76)
     a.rect((10, 36, 66, 72), W, 3, r=6, shade=3)
     a.rect((24, 42, 52, 66), W, 2, r=3)
@@ -598,7 +606,13 @@ def startles():
         for x in (32, 40, 48):
             f.dot(x, y, 2.4)
     f.dot(60, 61, 4, K)
-    sheet([halo(x) for x in (a, b, c, d, f)], 'startle')
+    g = Art(76, 76)
+    g.rect((6, 18, 70, 80), W, 3, shade=4)                                               # frame
+    g.rect((14, 25, 62, 80), K, 0)
+    g.rect((14, 25, 29, 80), W, 2); g.rect((47, 25, 62, 80), W, 2)                       # doors sliding open
+    g.rect((22, 1, 54, 17), K, 0, r=4)
+    g.poly([(31, 13), (38, 4), (45, 13)], W, 0)                                          # lit arrow
+    sheet([halo(x) for x in (a, b, c, d, f, g)], 'startle')
     e = Art(140, 84)                                      # comic burst
     pts = []
     for i in range(28):
@@ -664,7 +678,120 @@ def badges():
     a.save('badge-plane')
 
 
+# ------------------------------------------------------------ chair sprint
+def spun(draw, deg, size=64, z=6):
+    """Draws facing up at a big size, turns it clockwise, then shrinks it to crisp 1-bit."""
+    a = Art(size * z, size * z, s=z, ox=size * z / 2, oy=size * z / 2)
+    draw(a)
+    im = a.im.rotate(-deg, Image.BICUBIC).resize((size, size), Image.BOX)
+    alpha = im.getchannel('A').point(lambda v: 255 if v > 127 else 0)
+    ink = im.convert('L').point(lambda v: 255 if v > 118 else 0)
+    out = Art(size, size)
+    out.im = Image.merge('RGBA', (ink, ink, ink, alpha))
+    return halo(out)
+
+
+def rider(kicking):
+    """The hero on an office chair, from above, facing up. Origin in the middle."""
+    def draw(a):
+        for i in range(5):                                # star base and castors
+            t = 2 * math.pi * i / 5 + math.pi / 2
+            x, y = 19 * math.cos(t), 4 + 19 * math.sin(t)
+            a.line([(0, 4), (x, y)], 2.5); a.dot(x, y, 2.5)
+        for q in (-1, 1):                                 # legs: stuck out in front, or shoving off behind
+            if kicking:
+                a.limb([(q * 7, 4), (q * 16, 10), (q * 16, 20)], 9); a.oval((q * 16 - 4, 17, q * 16 + 4, 26), K, 0)
+            else:
+                a.limb([(q * 6, 0), (q * 6, -18)], 10); a.oval((q * 6 - 5, -28, q * 6 + 5, -17), K, 0)
+        a.rect((-15, 13, 15, 20), K, 0, r=3)              # back rest
+        a.rect((-19, -5, 19, 13), W, 2.5, r=8)            # shoulders, in a white shirt
+        a.poly([(-2, -5), (2, -5), (3, -12), (0, -15), (-3, -12)], K, 0)   # tie, blown forward
+        a.dot(0, 4, 8.5, W, 2.5)                          # head: hair behind, face in front
+        a.d.chord(a.b((-8.5, -4.5, 8.5, 12.5)), -20, 200, fill=K)
+        a.line([(-5, -1), (5, -1)], 2)                    # glasses
+    return draw
+
+
+def chair_things():
+    """Seen from above: plant, copier, boxes, coworker, boss."""
+    a = Art(64, 64, ox=32, oy=32)
+    for i in range(8):
+        t = 2 * math.pi * i / 8
+        c, s = math.cos(t), math.sin(t)
+        a.poly([(0, 0), (12 * c - 7 * s, 12 * s + 7 * c), (24 * c, 24 * s), (12 * c + 7 * s, 12 * s - 7 * c)], W, 2, 5 if i % 2 else 1)
+    a.dot(0, 0, 5)
+    b = Art(64, 64, ox=32, oy=32)
+    b.rect((-24, -20, 24, 20), W, 3, r=4, shade=3); b.rect((-18, -14, 8, 14), W, 2)
+    b.line([(-13, -7), (3, -7)], 2); b.line([(-13, 0), (3, 0)], 2); b.line([(-13, 7), (-3, 7)], 2)
+    b.rect((13, -14, 19, 2), K, 0); b.dot(16, 9, 3)
+    c = Art(64, 64, ox=32, oy=32)
+    c.rect((-24, -8, 6, 22), W, 3); c.line([(-9, -8), (-9, 22)], 5); c.line([(-9, -7), (-9, 21)], 2, W)
+    c.rect((-8, -23, 23, 6), W, 3, shade=2); c.line([(-8, -8), (23, -8)], 5); c.line([(-7, -8), (22, -8)], 2, W)
+
+    def person_above(boss):
+        p = Art(64, 64, ox=32, oy=32)
+        p.oval((-13, -21, -1, -9), K, 0); p.oval((1, 9, 13, 21), K, 0)         # shoes, mid-stride
+        p.oval((-13, -20, 13, 20), W, 3, 13 if boss else 0)                    # shoulders
+        if boss:
+            p.dot(0, 0, 11, K); p.rect((-13, -9, -8, 9), W, 1, r=2); p.rect((-15, -7, -11, 7), K, 0)
+        else:
+            p.dot(0, 0, 11, W, 3); p.d.pieslice(p.b((-11, -11, 11, 11)), -110, 110, fill=K); p.dot(13, 0, 6)
+            p.dot(-17, 13, 5, W, 2); p.dot(-17, 13, 2)                         # coffee
+        return p
+    sheet([halo(x) for x in (a, b, c, person_above(0), person_above(1))], 'chair-things')
+
+
+def chair_sprint():
+    sheet([spun(rider(k), d) for k in (0, 1) for d in range(0, 360, 15)], 'chair')
+    chair_things()
+    a = Art(132, 132)                                     # pictogram: flat out on a chair
+    a.dot(66, 66, 65, K)
+    a.dot(50, 34, 11, W)
+    a.line([(48, 54), (54, 76)], 15, W)                   # body
+    a.line([(54, 78), (78, 76), (98, 66)], 9, W)          # legs out in front
+    a.line([(50, 56), (70, 60)], 7, W)
+    a.line([(36, 50), (40, 84)], 5, W); a.line([(38, 87), (70, 87)], 6, W)
+    a.line([(54, 88), (54, 102)], 5, W); a.line([(38, 104), (70, 104)], 5, W)
+    a.dot(38, 109, 5, W); a.dot(70, 109, 5, W)
+    for y, x in ((44, 12), (60, 8), (76, 12)):
+        a.line([(x, y), (x + 14, y)], 4, W)
+    a.save('badge-chair')
+
+
+# ------------------------------------------------------- pencil sharpening
+def pencils():
+    a = Art(400, 240, W)                                  # cubicle wall and desk
+    a.rect((0, 0, 400, 36), W, 0, shade=2)
+    a.rect((0, 34, 400, 37), K, 0)
+    for x in (70, 330):
+        a.rect((x, 37, x + 2, 198), K, 0)
+    a.rect((0, 198, 400, 240), W, 0, shade=5); a.rect((0, 197, 400, 200), K, 0)
+    a.save('pencil-desk')
+    b = Art(170, 160)                                     # sharpener: the point shows through the window
+    b.rect((44, 112, 124, 157), W, 4, shade=8)            # clamp
+    b.rect((28, 148, 140, 159), K, 0, r=3)
+    b.rect((0, 12, 146, 116), W, 4, r=14, shade=3)
+    b.rect((12, 34, 128, 94), T, 0, r=6)                  # the window
+    b.rect((12, 34, 128, 94), None, 4, r=6)
+    b.d.rectangle((0, 40, 15, 88), fill=T)                # where the pencil goes in
+    b.rect((0, 36, 15, 40), K, 0); b.rect((0, 88, 15, 92), K, 0)
+    b.rect((16, 98, 40, 112), K, 0, r=3)                  # shavings chute
+    b.rect((144, 54, 152, 74), K, 0)                      # axle
+    b.save('sharpener')
+    a = Art(132, 132)                                     # pictogram: a pencil and its shaving
+    a.dot(66, 66, 65, K)
+    a.poly([(28, 84), (76, 36), (96, 56), (48, 104)], W, 0)
+    a.poly([(80, 32), (106, 26), (100, 52)], W, 0)
+    a.poly([(97, 28), (106, 26), (104, 35)], K, 0)
+    a.line([(38, 94), (86, 46)], 3, K)
+    for i in range(3):
+        a.arc((68 + i * 11, 78 + i * 3, 88 + i * 11, 100 + i * 3), 150, 40, 5, W)
+    a.save('badge-pencil')
+
+
 if __name__ == '__main__':
+    pencils()
+    chair_sprint()
     title(); clock(); breakroom(); office(); badges()
     lobby(); badge_reader(); badges_9am()
     glass_mug(); coworkers(); coffee_bar(); startles(); badges_10am()

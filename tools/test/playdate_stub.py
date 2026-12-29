@@ -13,7 +13,7 @@ class PD:
         s.L.execute('''
         local function strict(name,t) return setmetatable(t,{__index=function(_,k) error("no API "..name.."."..tostring(k),2) end}) end
         local I={} I.__index=function(_,k) return I[k] or error("no image method "..k,2) end
-        function I:draw(x,y) py.img(self.p,x,y) end
+        function I:draw(x,y,flip) py.img(self.p,x,y,flip) end
         function I:getSize() return py.size(self.p) end
         local T={} T.__index=function(_,k) return T[k] or error("no table method "..k,2) end
         function T:getImage(n) assert(math.type(n)=="integer" and n>=1 and n<=self.n,"bad frame "..tostring(n)); return setmetatable({p=py.frame(self.p,n)},I) end
@@ -21,7 +21,7 @@ class PD:
         function F:getTextWidth(s) return py.tw(self.p,s) end
         function F:getHeight() return py.fh(self.p) end
         function F:drawText(s,x,y) py.dt(self.p,s,x,y) end
-        local gfx=strict("graphics",{kColorBlack=0,kColorWhite=1,kDrawModeCopy="copy",kDrawModeFillWhite="white",kLineCapStyleRound=1,kLineCapStyleButt=0,
+        local gfx=strict("graphics",{kImageUnflipped=0,kImageFlippedX=1,kImageFlippedY=2,kImageFlippedXY=3,kColorBlack=0,kColorWhite=1,kDrawModeCopy="copy",kDrawModeFillWhite="white",kLineCapStyleRound=1,kLineCapStyleButt=0,
           image=strict("image",{new=function(p) return setmetatable({p=py.load(p)},I) end}),
           imagetable=strict("imagetable",{new=function(p) local q,n=py.loadt(p); return setmetatable({p=q,n=n},T) end}),
           font=strict("font",{new=function(p) return setmetatable({p=py.loadf(p)},F) end}),
@@ -37,7 +37,7 @@ class PD:
               return {setVolume=function(_,v) assert(v) end,play=function() py.filenote(p) end,stop=function() end} end})}),
           datastore=strict("ds",{read=function() return nil end,write=function(t) assert(type(t)=="table") end}),
           getTime=function() return {year=2026,month=12,day=26} end,getCurrentTimeMilliseconds=function() return py.now() end,
-          isCrankDocked=function() return py.isdocked() end,getCrankChange=function() local c=py.takecrank() return c,c end,
+          isCrankDocked=function() return py.isdocked() end,getCrankPosition=function() return py.crankpos()%360 end,getCrankChange=function() local c=py.takecrank() return c,c end,
           buttonJustPressed=function(b) return py.pressed(b) end,
           getSystemMenu=function() return {addMenuItem=function(_,t,f) assert(#t>0 and f) end} end})
         ''')
@@ -52,7 +52,8 @@ class PD:
     def pressed(s,b): return b in s.btn
     def haswav(s,p): return os.path.exists(SRC+p+'.wav')
     def filenote(s,p): s.notes.append((s.ms,p))
-    held=(); tilt=0.0
+    held=(); tilt=0.0; crankat=0.0
+    def crankpos(s): return s.crankat
     def gx(s): return s.tilt
     def isheld(s,b): return b in s.held
     def note(s,p): s.notes.append((s.ms,p))
@@ -89,7 +90,9 @@ class PD:
         if s.clip:
             x,y,w,h=map(int,s.clip); k=Image.new('1',(400,240),0); k.paste(1,(x,y,x+w,y+h)); m=ImageChops.logical_and(m,k)
         s.scr.paste(src,(0,0),m)
-    def img(s,i,x,y):
+    def img(s,i,x,y,flip=None):
+        if (flip or 0)&1: i=i.transpose(Image.FLIP_LEFT_RIGHT)
+        if (flip or 0)&2: i=i.transpose(Image.FLIP_TOP_BOTTOM)
         x,y=int(x),int(y); m=Image.new('1',(400,240),0); m.paste(i.getchannel('A').convert('1'),(x,y))
         if s.mode=='white': src=Image.new('1',(400,240),1)
         else: src=Image.new('1',(400,240),1); src.paste(i.convert('L').convert('1',dither=0),(x,y))

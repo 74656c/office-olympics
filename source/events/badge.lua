@@ -1,5 +1,6 @@
--- BADGE SWIPE: crank the card through the reader at exactly the speed it
--- wants. Three swipes, and the reader gets fussier each time.
+-- BADGE SWIPE: a finicky card reader, and a coworker telling you how to work
+-- it. "You gotta go faster!" "Slow it down." Do what they say and the card
+-- slides along; get it wrong and it jams while your points drain away.
 -- Speeds are in crank degrees per second (360 = one turn a second).
 local gfx <const> = playdate.graphics
 local S <const> = Strings.badge
@@ -11,177 +12,225 @@ Badge = {
 }
 Badge.__index = Badge
 
-local reader = gfx.image.new("images/reader")
-local card = gfx.image.new("images/id-card")
+local card = gfx.image.new("images/id-card-big")
+local people = gfx.imagetable.new("images/coworker")
 
 -- Tuning --------------------------------------------------------------
-local SWIPES <const> = 3
-local SPEEDS = { { 150, 210 }, { 440, 540 }, { 170, 220 } } -- the zone's middle is picked from here
-local SPEED_UP <const> = 300   -- swipe 3: the zone climbs this much on the way down
-local HALF = { 45, 60, 55 } -- how far the zone reaches either side
-local FORGIVE <const> = 60     -- points fade to nothing this far outside the zone
-local TIME <const> = 2.6       -- seconds a perfect swipe takes
-local GRACE <const> = 0.35     -- time to get up to speed before it counts
-local TOP <const> = 720        -- right-hand end of the gauge
-local START <const> = 40       -- the swipe begins once you crank this fast
-local SMOOTH <const> = 0.1     -- seconds of needle smoothing
+-- What you're told to do at each door. One line is picked at random.
+-- "slow" and "fast" move the card along, "stop" holds it, "back" pulls it
+-- back a little. Always finish on "slow" or "fast".
+local DOORS = {
+    { { "slow", "fast", "slow" } },
+    { { "fast", "slow", "stop", "fast" }, { "slow", "stop", "fast", "slow" }, { "fast", "stop", "slow", "fast" } },
+    { { "slow", "fast", "back", "fast", "stop", "slow" }, { "fast", "stop", "slow", "back", "slow", "fast" },
+        { "fast", "back", "slow", "fast", "stop", "fast" } },
+}
+local HELPERS = { 1, 2, 1 }      -- who's helping at each door: 1 friendly, 2 the boss
+local STILL <const> = 40         -- slower than this counts as stopped
+local SLOW_MAX <const> = 360     -- up to here is slow
+local FAST_MIN <const> = 420     -- from here up is fast
+-- Seconds you have to do each one for: shortest and longest
+local HOLD = { slow = { 1.4, 2.2 }, fast = { 1.2, 1.9 }, stop = { 0.8, 1.2 }, back = { 0.6, 0.9 } }
+-- How far the card goes in that time, compared with each other
+local TRAVEL = { slow = 1, fast = 1.6, stop = 0, back = -0.6 }
+local REACT = { 1, 0.9, 0.8 }    -- seconds to react at each door before it costs you
+local FIRST_REACT <const> = 2.5  -- longer for the very first one
+local SLIP <const> = 0.2         -- a wobble shorter than this is forgiven
+local LOSE <const> = 150         -- points lost per second of doing it wrong
+local NAG <const> = 1.6          -- seconds of doing it wrong before they repeat themselves
+local HELLO <const> = 1.4        -- seconds for the first line at each door
+local SMOOTH <const> = 0.1       -- seconds of crank smoothing
 ------------------------------------------------------------------------
 
+local START_X <const>, END_X <const> = 6, 244 -- the card, at each end of the slot
+local CARD_Y <const>, CARD_W <const>, CARD_H <const> = 150, 150, 100
+local READER_Y <const>, READER_H <const> = 104, 56
+
 function Badge.new(rng)
-    local self = setmetatable({ rng = rng, swipe = 0, results = {} }, Badge)
-    self:startSwipe()
+    local self = setmetatable({ rng = rng, door = 0, results = {}, speed = 0, forward = 1 }, Badge)
+    self:startDoor()
     return self
 end
 
-function Badge:startSwipe()
-    self.swipe = self.swipe + 1
-    local range = SPEEDS[self.swipe]
-    self.base = self.rng:range(range[1], range[2])
-    self.state, self.t, self.speed = "ready", 0, 0
-    self.pos = 0                -- 0 top of the slot, 1 bottom
-    self.credit, self.counted, self.high, self.low = 0, 0, 0, 0
-end
-
--- Middle of the zone right now
-function Badge:target()
-    if self.swipe == 3 then return self.base + SPEED_UP * self.pos end
-    return self.base
-end
-
--- 1 inside the zone, fading to 0 outside
-function Badge:accuracy()
-    local off = math.abs(self.speed - self:target()) - HALF[self.swipe]
-    return clamp(1 - off / FORGIVE, 0, 1)
-end
-
-function Badge:finish()
-    local points = self.counted > 0 and round(1000 * self.credit / self.counted) or 0
-    self.results[self.swipe] = points
-    self.points = points
-    self.state, self.t = "done", 0
-    if points >= 850 then
-        self.message = S.great
-    elseif points >= 400 then
-        self.message = S.okay
-    else
-        self.message = self.high > self.low and S.tooFast or S.tooSlow
+function Badge:startDoor()
+    self.door = self.door + 1
+    local list = DOORS[self.door]
+    self.steps = {}
+    local at = 0
+    for i, order in ipairs(list[self.rng:int(1, #list)]) do
+        local hold = HOLD[order]
+        local step = { order = order, need = self.rng:range(hold[1], hold[2]), from = at }
+        at = at + TRAVEL[order]
+        step.to = at
+        self.steps[i] = step
     end
-    if points >= 400 then Sfx.play("accessGranted") else Sfx.play("accessDenied") end
+    self.length = at
+    self.state, self.t = "hello", 0
+    self.step, self.done, self.pos = 1, 0, 0
+    self.points = 1000
+    self.jammed = false
+    self:say(S.hello[self.door])
+end
+
+function Badge:say(line)
+    self.line, self.lineTime = line, 0
+    Sfx.play("helperTalk")
+end
+
+-- lines is a list; picks one that isn't already showing
+function Badge:sayOne(lines)
+    local i = math.random(#lines)
+    if lines[i] == self.line then i = i % #lines + 1 end
+    self:say(lines[i])
+end
+
+function Badge:startStep(i)
+    self.step, self.done = i, 0
+    self.since, self.wrong, self.nagTime = 0, 0, 0
+    self:sayOne(S.advice[self.steps[i].order])
+end
+
+-- Is the player doing what they were just told?
+function Badge:obeying(order)
+    local speed = math.abs(self.speed)
+    if order == "stop" then return speed < STILL end
+    if speed < STILL then return false end
+    if order == "back" then return self.speed * self.forward < 0 end
+    if order == "slow" then return speed <= SLOW_MAX end
+    return speed >= FAST_MIN
+end
+
+function Badge:finish(opened)
+    self.state, self.t, self.jammed = "done", 0, false
+    self.opened = opened
+    self.points = opened and round(self.points) or 0
+    self.results[self.door] = self.points
+    self:sayOne(opened and S.goodbye or S.giveUp)
+    Sfx.play(opened and "accessGranted" or "accessDenied")
+end
+
+function Badge:follow(dt)
+    local step = self.steps[self.step]
+    self.since = self.since + dt
+    if self:obeying(step.order) then
+        self.wrong, self.nagTime, self.jammed = 0, 0, false
+        -- Either direction is fine for going forward, so left-handers can
+        -- crank their own way. "Back" is the opposite of whatever that was
+        if step.order == "slow" or step.order == "fast" then self.forward = self.speed > 0 and 1 or -1 end
+        self.done = self.done + dt
+        local before = self.pos
+        self.pos = (step.from + (step.to - step.from) * math.min(1, self.done / step.need)) / self.length
+        if math.floor(self.pos * 24) ~= math.floor(before * 24) then Sfx.play("cardSlide") end
+        if self.done >= step.need then
+            if self.step == #self.steps then self:finish(true) else self:startStep(self.step + 1) end
+        end
+        return
+    end
+
+    self.wrong = self.wrong + dt
+    local react = self.door == 1 and self.step == 1 and FIRST_REACT or REACT[self.door]
+    self.jammed = self.since > react and self.wrong > SLIP
+    if not self.jammed then return end
+    self.points = math.max(0, self.points - LOSE * dt)
+    self.buzz = (self.buzz or 0) - dt
+    if self.buzz <= 0 then
+        self.buzz = 0.4
+        Sfx.play("cardJam")
+    end
+    self.nagTime = self.nagTime + dt
+    if self.points <= 0 then
+        self:finish(false)
+    elseif self.nagTime > NAG then
+        self.nagTime = 0
+        self:sayOne(S.nag[step.order])
+    end
 end
 
 function Badge:update(dt)
     self.t = self.t + dt
-    -- Either direction is fine, so left-handers can crank their own way
-    local raw = dt > 0 and math.abs(playdate.getCrankChange()) / dt or 0
+    self.lineTime = self.lineTime + dt
+    local change = playdate.getCrankChange() -- only the first value matters
+    local raw = dt > 0 and change / dt or 0
     self.speed = self.speed + (raw - self.speed) * math.min(1, dt / SMOOTH)
 
-    if self.state == "ready" then
-        -- Wait for the crank to stop before the next swipe can start
-        if self.speed < START then self.armed = true end
-        if self.t > 0.8 and self.armed and self.speed > START then
-            self.armed = false
+    if self.state == "hello" then
+        if self.t > HELLO then
             self.state, self.t = "swiping", 0
+            self:startStep(1)
         end
     elseif self.state == "swiping" then
-        -- Travel depends on how close to the right speed you are, so a perfect
-        -- swipe always takes TIME seconds whatever the speed
-        self.pos = self.pos + self.speed / self:target() * dt / TIME
-        if self.t > GRACE then
-            self.credit = self.credit + self:accuracy() * dt
-            self.counted = self.counted + dt
-            if self:accuracy() < 1 then
-                if self.speed > self:target() then self.high = self.high + dt else self.low = self.low + dt end
-            end
-        end
-        local tick = math.floor(self.pos * 16)
-        if tick ~= self.tick then
-            self.tick = tick
-            Sfx.play("cardSlide")
-        end
-        if self.pos >= 1 or self.t > TIME * 3 then
-            self.pos = math.min(self.pos, 1)
-            if self.counted == 0 then self.high = 1 end -- flew through before it counted
-            self:finish()
-        end
-    elseif self.t > 2 or (self.t > 0.6 and playdate.buttonJustPressed(playdate.kButtonA)) then
-        if self.swipe < SWIPES then
-            self:startSwipe()
+        self:follow(dt)
+    elseif self.t > 1.5 or (self.t > 0.6 and playdate.buttonJustPressed(playdate.kButtonA)) then
+        if self.door < #DOORS then
+            self:startDoor()
         else
             local sum = 0
             for _, r in ipairs(self.results) do sum = sum + r end
-            Game.eventDone(Badge, sum / SWIPES, sum / SWIPES >= 400 and S.note or S.noteFailed)
+            Game.eventDone(Badge, sum / #DOORS, sum / #DOORS >= 400 and S.note or S.noteFailed)
         end
     end
 end
 
-local GX <const>, GY <const>, GR <const> = 288, 158, 92 -- gauge centre and radius
+-- Whoever is helping, and what they're saying
+function Badge:drawHelper()
+    local slide = self.state == "hello" and clamp(self.t / 0.25, 0, 1) or 1
+    local bounce = self.lineTime < 0.3 and round(5 * math.sin(self.lineTime / 0.3 * math.pi)) or 0
+    gfx.setClipRect(0, 0, 400, READER_Y)
+    people:getImage(HELPERS[self.door]):draw(round(-100 + 104 * slide), 10 - bounce)
+    gfx.clearClipRect()
+    if slide < 1 then return end
 
--- Point on the gauge for a speed, r pixels from the centre
-local function onGauge(speed, r)
-    local a = math.pi * (1 - clamp(speed / TOP, 0, 1))
-    return GX + r * math.cos(a), GY - r * math.sin(a)
+    panel(108, 14, 284, 62, 10)
+    -- The bubble's tail: black, then a smaller white one to open it up
+    gfx.fillTriangle(110, 40, 110, 60, 90, 56)
+    gfx.setColor(gfx.kColorWhite)
+    gfx.fillTriangle(112, 43, 112, 57, 97, 54)
+    gfx.setColor(gfx.kColorBlack)
+    local font = Fonts.sign
+    if font:getTextWidth(self.line) > 268 then font = Fonts.body end
+    text(font, self.line, 250, 45 - font:getHeight() // 2, "center")
 end
 
-function Badge:drawGauge()
+function Badge:drawReader()
     gfx.setColor(gfx.kColorBlack)
-    for s = 0, TOP, 60 do
-        local x1, y1 = onGauge(s, GR)
-        local x2, y2 = onGauge(s, GR - (s % 180 == 0 and 9 or 5))
-        gfx.setLineWidth(2)
-        gfx.drawLine(x1, y1, x2, y2)
-    end
-    -- The zone, as a thick band of short overlapping spokes
-    local mid, half = self:target(), HALF[self.swipe]
-    gfx.setLineWidth(4)
-    for s = mid - half, mid + half, 6 do
-        local x1, y1 = onGauge(s, GR - 14)
-        local x2, y2 = onGauge(s, GR - 34)
-        gfx.drawLine(x1, y1, x2, y2)
-    end
-    -- Needle: white edge first, so it shows on top of the zone
-    local nx, ny = onGauge(self.speed, GR - 8)
+    gfx.fillRect(0, READER_Y, 400, READER_H)
+    text(Fonts.body, string.format(S.door, self.door, #DOORS), 14, READER_Y + 18, "left", true)
     gfx.setColor(gfx.kColorWhite)
-    gfx.setLineWidth(7)
-    gfx.drawLine(GX, GY, nx, ny)
-    gfx.setColor(gfx.kColorBlack)
-    gfx.setLineWidth(3)
-    gfx.drawLine(GX, GY, nx, ny)
-    gfx.setLineWidth(1)
-    gfx.fillCircleAtPoint(GX, GY, 8)
-    text(Fonts.small, S.slow, 194, 163)
-    text(Fonts.small, S.fast, 382, 163, "right")
+    gfx.fillRoundRect(124, READER_Y + 9, 264, 36, 5)
+    local status = S.ready
+    if self.state == "done" then
+        status = self.opened and S.granted or S.denied
+    elseif self.jammed then
+        status = math.floor(self.t * 6) % 2 == 0 and S.jammed or ""
+    elseif self.state == "swiping" then
+        status = S.reading
+    end
+    text(Fonts.body, status, 136, READER_Y + 18)
+    text(Fonts.sign, round(self.points), 378, READER_Y + 15, "right")
 end
 
 function Badge:draw()
-    reader:draw(0, 0)
-    for i = 1, #S.side do
-        text(Fonts.body, S.side:sub(i, i), 57, 81 + i * 23, "center", true)
-    end
-    -- The reader's own little screen
-    local message = S.waiting
-    if self.state == "done" then
-        message = self.message
-    elseif self.state == "swiping" then
-        local off = self.speed - self:target()
-        message = self:accuracy() == 1 and S.good or (off > 0 and S.slower or S.faster)
-    end
-    text(Fonts.body, message, 88, 59, "center")
+    -- Where the card has to end up
+    gfx.setPattern(Pattern.mid)
+    gfx.fillRoundRect(END_X, CARD_Y, CARD_W, CARD_H, 10)
+    gfx.setColor(gfx.kColorWhite)
+    gfx.fillRoundRect(END_X + 4, CARD_Y, CARD_W - 8, CARD_H - 4, 8)
+    text(Fonts.sign, S.finish, END_X + CARD_W // 2, 188, "center")
 
-    -- Card edge sits in the slot and slides down
-    local shake = self.state == "swiping" and self:accuracy() == 0 and math.floor(self.t * 30) % 2 * 2 or 0
-    card:draw(94 + shake, 88 + round(90 * self.pos))
-    self:drawGauge()
-
-    for i = 1, SWIPES do
-        local x = 184 + (i - 1) * 70
-        panel(x, 200, 66, 28, 5)
-        text(Fonts.body, self.results[i] or (i == self.swipe and "..." or "-"), x + 33, 205, "center")
+    local x = START_X + round((END_X - START_X) * clamp(self.pos, 0, 1))
+    if self.jammed then x = x + math.floor(self.t * 30) % 2 * 6 - 3 end
+    card:draw(x, CARD_Y)
+    -- Arrows from the card to the finish, until the first swipe gets going
+    if self.door == 1 and self.pos < 0.05 then
+        gfx.setColor(gfx.kColorBlack)
+        for i = 0, 2 do
+            local ax = 168 + i * 24 + round(self.t * 24) % 8
+            gfx.fillTriangle(ax, 188, ax, 212, ax + 14, 200)
+        end
     end
-    if self.state == "done" then
-        banner(string.format(self.points >= 400 and S.granted or S.denied, self.points), 200, 8)
-    else
-        banner(S.rounds[self.swipe], 200, 8)
-    end
+    -- The reader covers the top of the card, so it looks like it's in the slot
+    self:drawReader()
+    self:drawHelper()
 end
 
 Schedule.register("badge", Badge)

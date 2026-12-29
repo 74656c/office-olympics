@@ -80,23 +80,33 @@ Strings.elevator = {
 
 Strings.badge = {
     name = "BADGE SWIPE",
-    help = { "Crank to swipe.", "Keep the needle in the", "black zone, all the way", "to the bottom!" },
-    rounds = { "SWIPE 1: NICE AND SLOW", "SWIPE 2: FASTER!", "SWIPE 3: IT KEEPS CHANGING" },
-    granted = "ACCESS GRANTED  +%d",
-    denied = "ACCESS DENIED  +%d",
-    -- On the reader's little screen, about 9 letters
-    waiting = "SWIPE",
-    good = "GOOD...",
-    slower = "SLOWER",
-    faster = "FASTER",
-    great = "WELCOME",
-    okay = "FINE.",
-    tooFast = "TOO FAST",
-    tooSlow = "TOO SLOW",
-    -- Printed on the reader and gauge
-    side = "SWIPE", -- 5 letters, top to bottom
-    slow = "SLOW",
-    fast = "FAST",
+    help = { "Crank to swipe. Do what", "your coworker tells you:", "faster, slower, stop!", "Mistakes cost points." },
+    -- The coworker's speech bubble: about 20 letters, or 28 in smaller type.
+    -- Add or remove lines freely, but keep at least two in each list.
+    hello = { "This reader's finicky.", "Still stuck? Allow me.", "Ugh, this one's the worst." }, -- one per door
+    advice = {
+        slow = { "Slow it down.", "Gently, gently...", "Easy. Nice and slow." },
+        fast = { "You gotta go faster!", "Quick! Faster!", "Speed it up!" },
+        stop = { "Wait, stop!", "Hold it there.", "Stop! Don't move." },
+        back = { "Now back it up.", "Other way! Go back!", "Pull it back a bit." },
+    },
+    -- When you're not doing it
+    nag = {
+        slow = { "No, SLOWER!", "Too fast! Slow down!" },
+        fast = { "No, FASTER!", "Come on, crank it!" },
+        stop = { "I said STOP!", "Hands off! Stop!" },
+        back = { "No, BACKWARDS!", "Crank the other way!" },
+    },
+    goodbye = { "See? Easy.", "Told you.", "Works every time." },
+    giveUp = { "I'll just let you in.", "...I'll get the door." },
+    -- On the reader
+    door = "DOOR %d/%d",
+    ready = "SWIPE CARD",
+    reading = "READING...",
+    jammed = "ERROR",
+    granted = "WELCOME",
+    denied = "DENIED",
+    finish = "FINISH", -- where the card has to get to
     note = "You're in.",
     noteFailed = "Call security",
 }
@@ -111,6 +121,7 @@ Strings.coffee = {
     sneeze = { "ah... ah", "ACHOO!" },
     printer = { "whirrr", "CRUNCH!" },
     fax = { "beep boop", "SKREEE!" },
+    elevator = { "hummmm", "DING!" },
     left = "%d%% LEFT",
     timer = "%.1f s",
     delivered = "DELIVERED!  +%d",
@@ -143,14 +154,52 @@ Strings.microwave = {
     notice = { "YOUR MOTHER", "DOES NOT", "WORK HERE" },
 }
 
+Strings.pencil = {
+    name = "PENCILS",
+    help = { "Sharpen all you can!", "Too fast snaps the tip.", "Fine tips snap easily,", "so ease off at the end." },
+    ready = "SHARPEN AS MANY AS YOU CAN!",
+    fine = "GETTING FINE. EASE OFF...", -- first pencil only, from halfway
+    -- Printed on the pencils, in turn. About 8 letters.
+    brands = { "No. 2", "HB" },
+    tooFast = "TOO FAST!",
+    -- When the point snaps. Add as many as you like.
+    snaps = { "SNAP!", "SNAP! That was the good one." },
+    timeUp = "TIME! %d SHARPENED.  +%d", -- pencils, points
+    timeUpOne = "TIME! JUST THE %d.  +%d",
+    timer = "%.1f",
+    note = "Sharpened: %d",
+}
+
 Strings.plane = {
     name = "PAPER PLANE",
     help = { "Flick crank to throw.", "Crank back: nose up.", "Forward: nose down.", "Ride vents. Don't stall!" },
     ready = "THROW %d: FLICK THE CRANK!",
-    stall = "STALL! NOSE DOWN",
+    stall = "STALL!",
     distance = "%.1f m",
     landed = "%.1f m",
     landedBest = "%.1f m  BEST SO FAR",
     floorMark = "%dm",
     note = "Best: %.1f m",
+}
+
+Strings.chair = {
+    name = "CHAIR SPRINT",
+    help = { "Crank to spin the chair.", "D-pad to kick off.", "Glide between kicks.", "Race to the exit!" },
+    ready = "AIM WITH THE CRANK, D-PAD TO KICK",
+    -- Shown as you roll onto each kind of floor. The first one isn't shown.
+    floors = { "", "CARPET! SLOWS YOU DOWN", "WET FLOOR! NO GRIP", "DOWNHILL! HANG ON" },
+    -- What you hear when you hit something. Add as many as you like.
+    crash = {
+        plant = { "RUSTLE!", "Poor Fern." },
+        copier = { "PC LOAD LETTER", "BEEP! JAM!" },
+        boxes = { "CRUNCH!", "Fragile..." },
+        coworker = { "Hey!", "My coffee!", "Again?!" },
+        boss = { "Ahem.", "My office. Now.", "Really?" },
+    },
+    exit = "EXIT", -- 4 letters, top to bottom, past the finish line
+    timer = "%.1f s",
+    finished = "FREEDOM!  +%d",
+    tooLate = "BACK TO YOUR DESK.  +%d",
+    note = "%.1f s",
+    noteFailed = "Didn't get out",
 }

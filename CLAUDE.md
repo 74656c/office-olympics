@@ -35,17 +35,17 @@ Reboot to Data Disk, then
 Always run the real `pdc` after a change. Until now the code was only tested
 against a homemade stub, because the SDK wasn't available in that chat.
 
-## Status: 6 of 16 events built
+## Status: 8 of 16 events built
 | Hour | Built | Still to build |
 |---|---|---|
 | 9 | Elevator Dash (`elevator`), Badge Swipe (`badge`) | |
 | 10 | Coffee Carry (`coffee`), Perfect Pour (`pour`) | |
 | 11 | | `awake`, `bingo` |
 | 12 | Microwave (`microwave`) | `fridge` |
-| 1 | | `pencil`, `stapler` |
+| 1 | Pencil Sharpening (`pencil`) | `stapler` |
 | 2 | Paper Plane (`plane`) | `archery` |
 | 3 | | `shredder`, `printer` |
-| 4 | | `chair`, `boss` |
+| 4 | Chair Sprint (`chair`) | `boss` |
 
 Hours with nothing built are skipped, and the clock spins past them. The
 README has the steps for adding an event.
@@ -54,20 +54,21 @@ README has the steps for adding an event.
 - **awake** Stay Awake (crank): your head droops in a meeting; nudge it up.
 - **bingo** Buzzword Bingo (timing): press A when your word is said.
 - **fridge** Fridge Heist (D-pad): grab a lunch, move only when nobody looks.
-- **pencil** Pencil Sharpening (crank): steady pace, too fast snaps the tip.
 - **stapler** Stapler Sprint (rhythm): staple to a beat.
-- **archery** Rubber Band Archery (D-pad aim, crank tension, A to release):
-  hold too long and it snaps.
-- **shredder** Shredder Hurdles (crank to feed, B to reverse a jam): save your tie.
+- **archery** Rubber Band Archery (D-pad up/down to aim, crank for tension, D-pad
+  right to fire): hold too long and it snaps.
+- **shredder** Shredder Hurdles (crank to feed, crank backwards to clear a jam):
+  save your tie.
 - **printer** Printer Fight (timing): follow button prompts, then hit it.
-- **chair** Chair Sprint (alternate A and B to kick, crank to steer).
 - **boss** Dodge the Boss (D-pad): sneak out past the cubicles.
 
-11am was next. `images/coworker` (a friendly one and the boss) is drawn but
-currently unused, and would suit the meeting.
+11am is next. `images/coworker` (a friendly one and the boss) is used in Badge
+Swipe, and would suit the meeting too.
 
 ## Design rules
 - Every event uses a different physical action, not just a different picture.
+- Never need A or B while cranking: they're all on the right-hand side. Pair the
+  crank with the D-pad instead, which is under the left thumb.
 - 20 to 40 seconds per event. Scores are always 0 to 1000, so days compare.
 - Two events per hour, picked at random, never the same `style` twice running
   where avoidable. That is why each event has a `style` in `schedule.lua`.
@@ -86,6 +87,12 @@ currently unused, and would suit the meeting.
   a rubber-stamped grade (850 / 650 / 400 cutoffs). Medals are only at 5:00.
 - "Clock In" as a menu name: unclear.
 - Coworkers bumping you in Coffee Carry: replaced by noises that startle you.
+- The needle gauge in Badge Swipe: you watched the gauge, not the card.
+- Pencil Sharpening as three pencils with a rule each (nobody has seen a knot on a
+  pencil), or as one long pencil. Now it's as many as you can in 30 seconds.
+- Badge Swipe with a secret speed per door and a queue of coworkers: guessing
+  was too hard and nobody could tell what the people were for. Now one coworker
+  at a time says what to do ("you gotta go faster", "slow it down").
 
 ## Lessons learned
 - **Tilt:** `readAccelerometer()` gives gravity's direction, so x is positive
@@ -124,13 +131,17 @@ other, so add new ones to `playdate_stub.py` after checking the official docs.
     .venv/bin/python play_shifts.py      # six full shifts, screens in out/shift.png
     .venv/bin/python balance_coffee.py   # shaky-handed coffee players
 
-Also `balance_9am.py`, `balance_10am.py`, `balance_plane.py` and
-`check_microwave.py`. When you add an event, teach `play_shifts.py` to play it.
+Also `balance_9am.py`, `balance_10am.py`, `balance_plane.py`,
+`balance_chair.py`, `balance_pencil.py` and `check_microwave.py`. When you add an event, teach `play_shifts.py` to play it.
 
 ## Waiting on Tel
 - Coffee Carry after the tilt rebuild and the startle noises (phone, door,
-  sneeze, printer, fax): does it feel good on the real Playdate?
-- Paper Plane, Badge Swipe and Perfect Pour on a real crank: no feedback yet.
+  sneeze, printer, fax, elevator): does it feel good on the real Playdate?
+- Paper Plane and Perfect Pour on a real crank: no feedback yet.
+- Chair Sprint on a real crank: is steering and kicking at once comfortable?
+- Pencil Sharpening on a real crank: is it clear when to ease
+  off, from the rattle and the shape of the point?
+- Badge Swipe with the coworker's advice: is it clear, and is there time to react?
 - Real sound files. Best first picks: the coffee startles, `microwaveBeep`,
   `elevatorDing`, `stamp`, `trip`.
 - Before release: final name (the logo is artwork, plus `source/pdxinfo`),
