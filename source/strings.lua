@@ -230,6 +230,31 @@ Strings.ball = {
     note = "Made %d of 5",
 }
 
+Strings.shredder = {
+    name = "SHRED OF EVIDENCE",
+    help = { "Crank to shred junk.", "Spot a keeper, or your", "tie gets caught? Crank", "back before it's gone!" },
+    ready = "SHRED THE JUNK!",
+    junk = { "INVOICE", "MEMO", "TOP SECRET", "MEMO 2", "EXPENSES", "PLAN B", "MEMO 3", "MY POEMS" },
+    -- Worth saving, one or two short lines each. The lookalikes underneath share
+    -- the same pictures, in the same order: money, ticket, photo, heart
+    keep = { { "PAYCHECK" }, { "LOTTERY", "TICKET" }, { "BABY", "PHOTO" }, { "LOVE", "LETTER" } },
+    tricks = { { "PAY CUT" }, { "PARKING", "TICKET" }, { "BOSS'S", "PHOTO" }, { "HATE", "MAIL" } },
+    biting = "NOT THE %s!",
+    spotless = "SAVED! SPOTLESS!",
+    bitten = "SAVED... MOST OF IT.",
+    gone = "IT'S CONFETTI NOW.",
+    oops = "THAT WAS JUNK!",
+    sneaky = "LOOKALIKES! READ THEM!",
+    tie = "YOUR TIE! CRANK BACK!",
+    tieSafe = "PHEW.",
+    choked = { "GLURK!", "THAT WAS SILK!", "HRRRK!" },
+    back = "<< BACK",
+    timer = "%.1f",
+    done = "NO EVIDENCE!  +%d",
+    doneBadly = "THEY'LL FIND IT.  +%d",
+    note = "Saved: %d",
+}
+
 Strings.vending = {
     name = "SNACK SUMO",
     help = { "D-pad: shove with the", "sway, as it stands up.", "Lean it for good snacks.", "Too far? Hold down!" },

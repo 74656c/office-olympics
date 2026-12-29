@@ -1119,7 +1119,42 @@ def stamp_duty():
     a.save('badge-stamp')
 
 
+# ----------------------------------------------------- shred of evidence
+def shredder():
+    a = Art(400, 240, W)                                  # copy room: shelf of files, desk
+    a.rect((306, 96, 398, 102), K, 0)
+    for i, h in enumerate((40, 46, 36, 44, 40)):
+        a.rect((310 + i * 17, 96 - h, 325 + i * 17, 96), W, 2, shade=3 if i % 2 else None); a.rect((313 + i * 17, 104 - h, 322 + i * 17, 114 - h), W, 1)
+    a.rect((0, 196, 400, 240), W, 0, shade=5); a.rect((0, 194, 400, 198), K, 0)
+    a.save('shredder-room')
+    a = Art(144, 96)                                      # the machine, on its see-through bin
+    a.rect((14, 46, 130, 92), W, 3, r=3)
+    a.rect((2, 4, 142, 52), W, 3, r=6); a.rect((2, 4, 142, 14), K, 0, r=3)
+    for x in range(22, 124, 8):
+        a.poly([(x, 14), (x + 8, 14), (x + 4, 21)], K, 0)
+    a.rect((34, 28, 110, 45), K, 0, r=3); text(a, 72, 27, 'CHOMP-O', 'jersey-20', 18, W)
+    a.dot(20, 37, 4); a.dot(125, 37, 4)
+    a.save('shredder')
+    a = Art(132, 132)                                     # pictogram: page going in, ribbons coming out
+    a.dot(66, 66, 65, K)
+    a.rect((42, 14, 90, 62), W, 0)
+    for y in (24, 34, 44):
+        a.line([(50, y), (82, y)], 3)
+    a.rect((26, 62, 106, 84), W, 0, r=4); a.line([(34, 66), (98, 66)], 3)
+    for i in range(6):
+        a.line([(43 + i * 9, 88), (43 + i * 9, 112 - i % 2 * 8)], 4, W)
+    a.save('badge-shredder')
+    fr = []                                               # things worth saving, and their lookalikes
+    b = Art(64, 58); b.rect((3, 12, 61, 46), W, 3, r=3); b.dot(32, 29, 12, K); text(b, 32, 17, '$', 'lilita-one', 21, W); b.dot(11, 20, 2); b.dot(53, 38, 2); fr.append(b)
+    b = Art(64, 58); b.rect((3, 14, 61, 44), K, 0, r=3); b.dot(3, 29, 7, W); b.dot(61, 29, 7, W)
+    b.poly([(32 + (12 if i % 2 == 0 else 5) * math.sin(i * math.pi / 5), 29 - (12 if i % 2 == 0 else 5) * math.cos(i * math.pi / 5)) for i in range(10)], W, 0); fr.append(b)
+    b = Art(64, 58); b.rect((8, 4, 56, 54), W, 3); b.rect((13, 9, 51, 43), W, 2, shade=5); b.dot(32, 27, 12, W, 3); b.dot(28, 26, 2); b.dot(36, 26, 2); b.arc((27, 25, 37, 34), 20, 160, 2); fr.append(b)
+    b = Art(64, 58); b.dot(22, 22, 12, K); b.dot(42, 22, 12, K); b.poly([(11, 27), (53, 27), (32, 51)], K, 0); fr.append(b)
+    sheet(fr, 'keepsake')
+
+
 if __name__ == '__main__':
+    shredder()
     stamp_duty()
     paper_ball()
     vending()

@@ -21,6 +21,7 @@ import "events/stamp"
 import "events/plane"
 import "events/ball"
 import "events/vending"
+import "events/shredder"
 import "events/chair"
 import "game"
 

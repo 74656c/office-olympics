@@ -36,7 +36,7 @@ Data Disk, then
 Always run the real `pdc` after a change. Until now the code was only tested
 against a homemade stub, because the SDK wasn't available in that chat.
 
-## Status: 12 of 16 events built
+## Status: 13 of 16 events built
 | Hour | Built | Still to build |
 |---|---|---|
 | 9 | Elevator Dash (`elevator`), Hat Trick (`hat`) | |
@@ -45,7 +45,7 @@ against a homemade stub, because the SDK wasn't available in that chat.
 | 12 | Microwave (`microwave`) | `fridge` |
 | 1 | Pencil Sharpening (`pencil`), Stamp Duty (`stamp`) | |
 | 2 | Paper Plane (`plane`), Paper Ball (`ball`) | |
-| 3 | Vending Machine (`vending`) | `shredder` |
+| 3 | Vending Machine (`vending`), Shred of Evidence (`shredder`) | |
 | 4 | Chair Sprint (`chair`) | `boss` |
 
 Hours with nothing built are skipped, and the clock spins past them. The
@@ -53,9 +53,7 @@ README has the steps for adding an event.
 
 ### Ideas for the rest (loose, not agreed in detail)
 - **bingo** Buzzword Bingo (timing): press A when your word is said.
-- **fridge** Fridge Heist (D-pad): grab a lunch, move only when nobody looks.
-- **shredder** Shredder Hurdles (crank to feed, crank backwards to clear a jam):
-  save your tie.
+- **fridge** 12pm needs a new idea (see Fridge Heist under "don't bring back").
 - **boss** Dodge the Boss (D-pad): sneak out past the cubicles.
 
 `images/coworker` (a friendly one and the boss, waist up) is unused for now.
@@ -91,6 +89,10 @@ README has the steps for adding an event.
   bashed didn't matter, and the jug flew to the cooler by itself. No skill in it.
 - Pencil Sharpening as three pencils with a rule each (nobody has seen a knot on a
   pencil), or as one long pencil. Now it's as many as you can in 30 seconds.
+- Shredder Hurdles, flicking clips off the paper with the D-pad: they didn't look
+  right and the mechanic was off. Now it's only the crank, forwards and backwards.
+- Fridge Heist (sneak to the fridge, freeze when a coworker looks up): Tel tried a
+  prototype and the concept didn't work. Dropped for now, and never committed.
 - Badge Swipe, in any form (needle gauge, secret speeds, a coworker giving orders):
   swiping a card isn't a turning motion, and it was fiddly. It's in git history.
 
@@ -131,10 +133,11 @@ other, so add new ones to `playdate_stub.py` after checking the official docs.
     cd tools/test
     python3 -m venv .venv && .venv/bin/pip install lupa pillow
     .venv/bin/python play_shifts.py      # six full shifts, screens in out/shift.png
+    .venv/bin/python play_shifts.py 2 1  # or just 2, from seed 1: run a few at once
     .venv/bin/python balance_coffee.py   # shaky-handed coffee players
 
 Also `balance_9am.py`, `balance_10am.py`, `balance_plane.py`,
-`balance_chair.py`, `balance_pencil.py`, `balance_hat.py`, `balance_cooler.py`, `balance_vending.py`, `balance_ball.py`, `balance_stamp.py`, `check_text.py` (do the how-to
+`balance_chair.py`, `balance_pencil.py`, `balance_hat.py`, `balance_cooler.py`, `balance_vending.py`, `balance_ball.py`, `balance_stamp.py`, `balance_shredder.py`, `check_text.py` (do the how-to
 lines fit?) and `check_microwave.py`. When you add an event, teach `play_shifts.py` to play it.
 
 ## Waiting on Tel
@@ -148,6 +151,8 @@ lines fit?) and `check_microwave.py`. When you add an event, teach `play_shifts.
   sumo opening, and that it runs smoothly on the device.
 - Stamp Duty: do stamps feel on the beat on the real device? If everyone comes out
   late or early, change `LATENCY`. Is the office-noise music any good?
+- Shred of Evidence: is there time to read the pages, do the lookalikes fool you, and
+  do you crank back for the tie without thinking?
 - Paper Ball: is hold-for-power better than just timing the angle, can you read the
   wind from the strips, and does the streak bonus (shown in the floor numbers) ever
   make you step forward to play it safe?

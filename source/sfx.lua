@@ -119,6 +119,21 @@ Sounds = {
     beatPhone2 = { volume = 0.2, wave = "triangle", pitch = 932, length = 0.1 },
     beatPhone3 = { volume = 0.2, wave = "triangle", pitch = 698, length = 0.1 },
 
+    -- Shred of Evidence
+    shredGrind = { volume = 0.12, wave = "noise", pitch = 420, length = 0.04 },
+    shredPage = { volume = 0.2, wave = "triangle", pitch = 880, length = 0.05 },
+    shredGroan = { volume = 0.25, wave = "square", pitch = 62, length = 0.08 },
+    shredBite = { volume = 0.5, wave = "square", notes = { { 0, 659, .06 }, { .08, 659, .06 }, { .16, 659, .1 } } }, -- it's eating the good one
+    shredSpotless = { volume = 0.5, wave = "triangle", notes = { { 0, 659, .06 }, { .07, 988, .06 }, { .14, 1319, .15 } } },
+    shredBitten = { volume = 0.4, wave = "triangle", notes = { { 0, 523, .06 }, { .07, 659, .1 } } },
+    shredOops = { volume = 0.4, wave = "square", pitch = 175, length = 0.15 },
+    shredLost = { volume = 0.5, wave = "square", notes = { { 0, 330, .1 }, { .12, 262, .1 }, { .24, 196, .25 } } },
+    shredTie = { volume = 0.5, wave = "square", notes = { { 0, 587, .08 }, { .1, 440, .08 }, { .2, 587, .08 } } },
+    shredTieSafe = { volume = 0.4, wave = "triangle", notes = { { 0, 392, .08 }, { .1, 523, .12 } } },
+    shredGulp = { volume = 0.5, wave = "square", notes = { { 0, 220, .1 }, { .12, 147, .1 }, { .24, 82, .3 } } },
+    shredDone = { volume = 0.5, wave = "triangle", notes = FANFARE },
+    shredDoneBadly = { volume = 0.5, wave = "triangle", notes = SAD },
+
     -- Paper Plane
     planeThrow = { volume = 0.4, wave = "noise", pitch = 600, length = 0.25 },
     ventLift = { volume = 0.3, wave = "triangle", pitch = 520, length = 0.12 },
