@@ -1,16 +1,18 @@
 """Plays whole random shifts and checks the flow."""
 from playdate_stub import PD, OUT
 from PIL import Image
-import collections, balance_chair, balance_vending
+import collections, balance_chair, balance_vending, balance_ball, balance_stamp
 p=PD(); L=p.L; g=p.g
 L.execute('local go=Game.go; function Game.go(s) CUR=s go(s) end Game.title()')
-for c in ('Elevator','HatTrick','Coffee','Pour','Microwave','Plane','Chair','Pencil','Cooler','Vending'): L.execute(f'REAL_{c}={c}.draw; {c}.draw=function(s) if not FAST then REAL_{c}(s) end end')
-kinds=['Elevator','HatTrick','Coffee','Pour','Microwave','Plane','Chair','Pencil','Cooler','Vending','ClockScene','IntroScene','ScoreScene','ResultsScene','TitleScene']
+for c in ('Elevator','HatTrick','Coffee','Pour','Microwave','Plane','Chair','Pencil','Cooler','Vending','PaperBall','StampDuty'): L.execute(f'REAL_{c}={c}.draw; {c}.draw=function(s) if not FAST then REAL_{c}(s) end end')
+kinds=['Elevator','HatTrick','Coffee','Pour','Microwave','Plane','Chair','Pencil','Cooler','Vending','PaperBall','StampDuty','ClockScene','IntroScene','ScoreScene','ResultsScene','TitleScene']
 kind=lambda:next(k for k in kinds if L.eval(f'getmetatable(CUR)=={k}'))
 shots=[];seen=set();first=collections.Counter();n=0
 L.globals().FAST=True
 F=[0.0,False]
 sumo=balance_vending.Sumo(p,aim=.8,react=.12,heed=True,calm=.62)
+clerk=balance_stamp.Clerk(p)
+shooter=balance_ball.Shooter(p,spot=60)
 driver=balance_chair.Driver(p,lag=.2,wobble=4)
 def act(k,e):
     if k=='TitleScene' or k=='ScoreScene' and e.t>1 or k=='ResultsScene' and e.t>1: return dict(btn=('a',))
@@ -33,6 +35,8 @@ def act(k,e):
     if k=='Microwave' and e.state=='cooking' and e.left<.2: return dict(btn=('a',))
     if k=='Chair': return driver.move(e)
     if k=='Vending': return sumo.move(e)
+    if k=='PaperBall': return shooter.move(e)
+    if k=='StampDuty': return clerk.move(e)
     if k=='Cooler':
         if e.state=='lifting' and n%7==0: return dict(btn=('a' if n%14 else 'b',))
         p.held=['a'] if e.state=='flying' and e.angle<175-50*(e.air-e.t) else []
@@ -54,7 +58,7 @@ while shifts<6:
     p.step(**act(k,e)) if not(key and key not in seen) else p.step()
     if key and key not in seen: seen.add(key); shots.append(p.shot().copy()); L.globals().FAST=True
     if k=='ResultsScene' and kind()=='TitleScene':
-        shifts+=1; print([x for x in path if x in kinds[:10]],g.Game.total(),'of',1000*len(g.Game.day),'by frame',n); first[path[2] if 0 else [x for x in path if x in kinds[:10]][0]]+=1; path=[]
+        shifts+=1; print([x for x in path if x in kinds[:12]],g.Game.total(),'of',1000*len(g.Game.day),'by frame',n); first[path[2] if 0 else [x for x in path if x in kinds[:12]][0]]+=1; path=[]
 print(first)
 L.globals().FAST=False
 p.run(.1); p.step(btn=('u',)); p.step(btn=('a',)); [p.step(btn=('d',)) for _ in range(3)]; p.step(); shots.append(p.shot().copy())

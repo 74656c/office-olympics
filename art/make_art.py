@@ -980,7 +980,148 @@ def vending():
     r.save('snack-room')
 
 
+# ------------------------------------------------------------- paper ball
+def paper_ball():
+    fr = []
+    for gold in (0, 1):
+        for turn in range(3):
+            a = Art(20, 20, ox=10, oy=10)
+            pts = [(r * math.cos(t), r * math.sin(t)) for t, r in ((2 * math.pi * i / 9 + turn, 8 if (i + turn) % 2 else 6.6) for i in range(9))]
+            a.poly(pts, W, 2, 7 if gold else None)
+            c, s = math.cos(turn * 2.1), math.sin(turn * 2.1)
+            a.line([(-4 * c, -4 * s), (1 * s, 2 * c), (4 * c, 3 * s)], 1); a.line([(-2 * s, 4 * c), (1, -1)], 1)
+            fr.append(halo(a))
+    sheet(fr, 'paper-ball')
+    c = Art(48, 56)                                       # wire trash can, rim at 4 down
+    c.poly([(7, 4), (41, 4), (37, 51), (11, 51)], W, 3)
+    for i in range(1, 6):
+        c.line([(7 + 34 * i / 6, 6), (11 + 26 * i / 6, 50)], 1.5)
+    for y in (16, 28, 40):
+        c.line([(9, y), (39, y)], 1.5)
+    c.rect((4, 1, 44, 8), K, 0, r=3)
+    c.save('trash-can')
+    fr = []
+    for blades in (None, 0, 45):
+        a = Art(48, 48, ox=24, oy=24)
+        a.dot(0, 0, 20, W, 3)
+        if blades is None:
+            blades = 20
+        for q in range(4):
+            t = math.radians(blades + q * 90)
+            a.poly([(0, 0), (16 * math.cos(t - .35), 16 * math.sin(t - .35)), (16 * math.cos(t + .35), 16 * math.sin(t + .35))], K, 0)
+        a.dot(0, 0, 12, None, 1); a.dot(0, 0, 4, W, 2)
+        fr.append(a)
+    sheet(fr, 'desk-fan')
+    fr = []
+    for pose in (0, 1, 2):                                # the blocker: standing, crouching, up
+        a = Art(64, 134)
+        low = 12 if pose == 1 else 0
+        for q in (-1, 1):
+            if pose == 1:
+                a.line([(32 + 7 * q, 112), (32 + 15 * q, 118), (32 + 9 * q, 127)], 9)
+            else:
+                a.line([(32 + 7 * q, 104), (32 + (7 if pose == 0 else 10) * q, 126)], 9)
+            a.line([(32 + 8 * q, 129), (32 + 13 * q, 129)], 7)
+        b = Art(64, 134); person(b.at(32, 3 + low, .88), 0); b.d.rectangle((0, 111 + low, 64, 134), fill=T)
+        a.im.alpha_composite(b.im); a.line([(16, 110 + low), (48, 110 + low)], 2)
+        for q in (-1, 1):
+            if pose == 2:
+                a.limb([(32 + 14 * q, 72), (32 + 24 * q, 46), (32 + 17 * q, 18)], 9); a.dot(32 + 17 * q, 16, 5, W, 2.5)
+            elif pose == 1:
+                a.limb([(32 + 14 * q, 72 + low), (32 + 24 * q, 86 + low), (32 + 26 * q, 100 + low)], 9)
+            else:
+                a.limb([(32 + 14 * q, 72), (32 + 25 * q, 78), (32 + 24 * q, 60)], 9)
+        fr.append(halo(a))
+    sheet(fr, 'blocker')
+    r = Art(400, 240, W)                                  # the slow end of the office
+    r.line([(0, 176), (394, 176)], 2)
+    r.rect((150, 86, 202, 94), K, 0); r.line([(160, 94), (160, 106)], 3); r.line([(192, 94), (192, 106)], 3)   # shelf for the fan
+    r.rect((20, 58, 72, 104), W, 3); r.poly([(26, 98), (40, 78), (50, 88), (58, 72), (67, 98)], W, 2, 6)
+    r.rect((290, 60, 336, 108), W, 3); r.dot(313, 82, 14, W, 2); r.line([(313, 82), (313, 73)], 2); r.line([(313, 82), (320, 85)], 2)
+    r.rect((0, 216, 400, 240), W, 0, shade=1); r.rect((0, 215, 400, 218), K, 0)
+    r.rect((393, 0, 400, 217), K, 0)                      # the wall you can bank off
+    r.save('ball-room')
+    a = Art(132, 132)                                     # pictogram: the shot
+    a.dot(66, 66, 65, K)
+    a.dot(38, 52, 11, W); a.line([(35, 70), (32, 90)], 15, W)
+    a.line([(38, 70), (52, 58), (54, 42)], 8, W)
+    a.line([(34, 92), (44, 102), (42, 116)], 9, W); a.line([(30, 92), (24, 106), (22, 114)], 9, W)
+    a.dot(76, 28, 8, W); a.dot(60, 32, 2.5, W); a.dot(92, 36, 2.5, W); a.dot(100, 48, 2.5, W)
+    a.poly([(86, 72), (118, 72), (113, 106), (91, 106)], W, 0); a.line([(97, 78), (99, 102)], 2); a.line([(107, 78), (105, 102)], 2)
+    a.save('badge-ball')
+
+
+# ------------------------------------------------------------- stamp duty
+def stamp_duty():
+    fr = []
+    for pose in ('idle', 'tense', 'cheer', 'shock'):
+        a = Art(110, 140); hero(a, pose, with_arms=False); fr.append(halo(a))
+    sheet(fr, 'stamper-hero')
+    a = Art(48, 40)                                       # stamp, with your hand on it
+    a.rect((18, 2, 30, 24), K, 0, r=5); a.poly([(16, 22), (32, 22), (41, 30), (7, 30)], W, 3); a.rect((4, 29, 44, 38), K, 0, r=2)
+    a.oval((13, 3, 36, 19), W, 3); a.line([(19, 8), (19, 14)], 1.5); a.line([(25, 7), (25, 15)], 1.5)
+    halo(a); a.save('rubber-stamp')
+    fr = []
+    for kind in range(5):
+        a = Art(48, 64)
+        a.poly([(1, 1), (38, 1), (46, 9), (46, 62), (1, 62)], W, 2); a.line([(38, 1), (38, 9), (46, 9)], 2)
+        if kind < 4:
+            a.dot(23, 21, 13, K)
+            if kind < 2:
+                text(a, 23, 8, 'AB'[kind], 'lilita-one', 23, W)
+            else:
+                q = -1 if kind == 2 else 1
+                a.poly([(23 + 9 * q, 21), (23 - 1 * q, 12), (23 - 1 * q, 18), (23 - 8 * q, 18), (23 - 8 * q, 24), (23 - 1 * q, 24), (23 - 1 * q, 30)], W, 0)
+            for y in (42, 48, 54):
+                a.line([(8, y), (39 if y < 54 else 28, y)], 1)
+        else:
+            a.rect((4, 12, 43, 58), K, 0, r=3)
+            for y, word in ((13, 'DO'), (26, 'NOT'), (42, 'STAMP')):
+                text(a, 23.5, y, word, 'jersey-20' if word != 'STAMP' else 'jersey-15', 20 if word != 'STAMP' else 15, W)
+        fr.append(a)
+    sheet(fr, 'form')
+    fr = []
+    for asleep in (0, 1):
+        def face(b, x, y, white=False):
+            c = W if white else K
+            for q in (-1, 1):
+                if asleep:
+                    b.line([(x + 6 * q - 2, y), (x + 6 * q + 2, y)], 2, c)
+                else:
+                    b.dot(x + 6 * q, y, 2, c)
+            if not asleep:
+                b.arc((x - 4, y, x + 4, y + 7), 20, 160, 2, c)
+        b = Art(44, 44)                                   # stamp
+        b.rect((17, 6, 27, 26), W, 2, r=5); b.rect((6, 24, 38, 42), K, 0, r=3); face(b, 22, 31, True); fr.append(b)
+        c = Art(44, 44)                                   # typewriter
+        c.rect((12, 6, 32, 20), W, 2); c.line([(16, 11), (28, 11)], 1); c.rect((3, 17, 41, 23), K, 0, r=2)
+        c.poly([(6, 22), (38, 22), (42, 42), (2, 42)], W, 2, 2); c.rect((12, 25, 32, 40), W, 0, r=3); face(c, 22, 31); fr.append(c)
+        d = Art(44, 44)                                   # copier
+        d.rect((4, 8, 40, 16), K, 0, r=2); d.rect((6, 14, 38, 42), W, 2, r=2); d.line([(6, 36), (38, 36)], 2); face(d, 22, 24); fr.append(d)
+        e = Art(44, 44)                                   # phone
+        e.poly([(10, 18), (34, 18), (41, 42), (3, 42)], W, 2); e.line([(6, 14), (38, 14)], 7); e.dot(7, 16, 5); e.dot(37, 16, 5); face(e, 22, 29); fr.append(e)
+        if asleep:
+            for q in fr[4:]:
+                q.im = Image.composite(q.im, Image.new('RGBA', q.im.size, W), q.im.getchannel('A'))
+                z = Art(44, 44); z.im.alpha_composite(q.im); text(z, 38, -4, 'z', 'jersey-20', 20); q.im = z.im
+                px = q.im.load()                          # the empty corners stay see-through on a white wall
+    sheet(fr, 'office-band')
+    a = Art(400, 240, W)                                  # desk from above, wall behind
+    a.rect((204, 110, 398, 116), K, 0); a.line([(220, 116), (220, 124)], 3); a.line([(382, 116), (382, 124)], 3)
+    a.rect((10, 48, 46, 92), W, 2); a.line([(16, 58), (40, 58)], 2); a.line([(16, 67), (40, 67)], 2); a.line([(16, 76), (32, 76)], 2)
+    a.rect((0, 146, 400, 240), W, 0, shade=5); a.rect((0, 144, 400, 148), K, 0)
+    a.rect((0, 152, 400, 228), W, 0); a.line([(0, 152), (400, 152)], 2); a.line([(0, 228), (400, 228)], 2)
+    a.save('stamp-desk')
+    a = Art(132, 132)                                     # pictogram: stamp coming down
+    a.dot(66, 66, 65, K)
+    a.rect((56, 22, 76, 56), W, 0, r=9); a.poly([(52, 54), (80, 54), (96, 68), (36, 68)], W, 0); a.rect((32, 70, 100, 80), W, 0, r=3)
+    a.rect((26, 96, 106, 106), W, 0); a.line([(20, 82), (12, 90)], 4, W); a.line([(112, 82), (120, 90)], 4, W); a.line([(16, 68), (6, 70)], 4, W); a.line([(116, 68), (126, 70)], 4, W)
+    a.save('badge-stamp')
+
+
 if __name__ == '__main__':
+    stamp_duty()
+    paper_ball()
     vending()
     water_cooler()
     pencils()

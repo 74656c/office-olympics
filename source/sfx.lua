@@ -100,11 +100,44 @@ Sounds = {
     pencilTimeUp = { volume = 0.5, wave = "triangle", notes = { { 0, 784, .12 }, { .15, 1047, .3 } } },
     pencilNone = { volume = 0.4, wave = "square", pitch = 110, length = 0.4 },      -- time's up, none done
 
+    -- Stamp Duty: your own stamping
+    stampPerfect = { volume = 0.6, wave = "noise", pitch = 140, length = 0.07 },
+    stampGood = { volume = 0.4, wave = "noise", pitch = 320, length = 0.06 },
+    stampMiss = { volume = 0.35, wave = "square", pitch = 95, length = 0.14 },
+    stampDone = { volume = 0.5, wave = "triangle", notes = FANFARE },
+    stampDoneBadly = { volume = 0.5, wave = "triangle", notes = SAD },
+    -- Stamp Duty: the band. Keep these short, one note each (no notes = {}),
+    -- because they're played bang on the beat. The tune is in events/stamp.lua
+    beatStamp = { volume = 0.55, wave = "triangle", pitch = 65, length = 0.08 },
+    beatStaple = { volume = 0.3, wave = "noise", pitch = 1100, length = 0.05 },
+    beatType = { volume = 0.1, wave = "noise", pitch = 3200, length = 0.015 },
+    beatTypeBell = { volume = 0.2, wave = "triangle", pitch = 2093, length = 0.15 },
+    beatCopierLow = { volume = 0.22, wave = "square", pitch = 98, length = 0.1 },
+    beatCopierMid = { volume = 0.22, wave = "square", pitch = 117, length = 0.1 },
+    beatCopierHigh = { volume = 0.2, wave = "square", pitch = 147, length = 0.1 },
+    beatPhone1 = { volume = 0.2, wave = "triangle", pitch = 784, length = 0.1 },
+    beatPhone2 = { volume = 0.2, wave = "triangle", pitch = 932, length = 0.1 },
+    beatPhone3 = { volume = 0.2, wave = "triangle", pitch = 698, length = 0.1 },
+
     -- Paper Plane
     planeThrow = { volume = 0.4, wave = "noise", pitch = 600, length = 0.25 },
     ventLift = { volume = 0.3, wave = "triangle", pitch = 520, length = 0.12 },
     hitCeiling = { volume = 0.5, wave = "noise", pitch = 120, length = 0.1 },
     planeLand = { volume = 0.5, wave = "noise", pitch = 120, length = 0.1 },
+
+    -- Paper Ball
+    ballAim = { volume = 0.2, wave = "square", pitch = 520, length = 0.04 },
+    ballCharge = { volume = 0.12, wave = "triangle", pitch = 260, length = 0.04 }, -- repeats while you hold
+    ballThrow = { volume = 0.3, wave = "noise", pitch = 700, length = 0.12 },
+    ballLine = { volume = 0.15, wave = "square", pitch = 440, length = 0.03 }, -- stepping over a line
+    ballRim = { volume = 0.4, wave = "square", pitch = 420, length = 0.05 },
+    ballWall = { volume = 0.35, wave = "noise", pitch = 250, length = 0.06 },
+    ballFloor = { volume = 0.2, wave = "noise", pitch = 400, length = 0.04 },
+    ballSwish = { volume = 0.6, wave = "triangle", notes = { { 0, 1047, .1 }, { .12, 1568, .4 } } },
+    ballIn = { volume = 0.5, wave = "triangle", pitch = 1047, length = 0.2 },
+    ballMiss = { volume = 0.35, wave = "triangle", notes = { { 0, 330, .1 }, { .14, 247, .2 } } },
+    ballBlocked = { volume = 0.6, wave = "noise", pitch = 180, length = 0.12 },
+    ballBuzzer = { volume = 0.4, wave = "square", pitch = 110, length = 0.4 },
 
     -- Vending Machine
     vendingStomp = { volume = 0.7, wave = "noise", pitch = 75, length = 0.2 },     -- the sumo opening
@@ -140,14 +173,23 @@ Sounds = {
 
 local snd <const> = playdate.sound
 
-local synths = {
-    square = snd.synth.new(snd.kWaveSquare),
-    triangle = snd.synth.new(snd.kWaveTriangle),
-    noise = snd.synth.new(snd.kWaveNoise),
-}
-synths.square:setADSR(0, 0.05, 0.6, 0.05)
-synths.triangle:setADSR(0, 0.08, 0.5, 0.1)
-synths.noise:setADSR(0, 0.1, 0.2, 0.1)
+local function newSynth(wave)
+    local synth
+    if wave == "square" then
+        synth = snd.synth.new(snd.kWaveSquare)
+        synth:setADSR(0, 0.05, 0.6, 0.05)
+    elseif wave == "triangle" then
+        synth = snd.synth.new(snd.kWaveTriangle)
+        synth:setADSR(0, 0.08, 0.5, 0.1)
+    else
+        synth = snd.synth.new(snd.kWaveNoise)
+        synth:setADSR(0, 0.1, 0.2, 0.1)
+    end
+    return synth
+end
+
+local synths = { square = newSynth("square"), triangle = newSynth("triangle"), noise = newSynth("noise") }
+local booked = {}  -- sound name -> a synth of its own, for Sfx.playAt
 
 local players = {} -- sound name -> loaded file
 local queue = {}   -- tune notes waiting to play
@@ -180,6 +222,19 @@ function Sfx.play(name)
         end
     elseif s.wave then
         synths[s.wave]:playNote(s.pitch, s.volume, s.length)
+    end
+end
+
+-- Book a sound for an exact moment on the sound chip's clock, for music. Each
+-- one has its own synth, because a synth can only have one note waiting.
+function Sfx.playAt(name, when)
+    local s = Sounds[name]
+    if not s then error("There is no sound called " .. tostring(name) .. " in sfx.lua") end
+    if players[name] then
+        players[name]:playAt(when)
+    else
+        booked[name] = booked[name] or newSynth(s.wave)
+        booked[name]:playNote(s.pitch, s.volume, s.length, when)
     end
 end
 

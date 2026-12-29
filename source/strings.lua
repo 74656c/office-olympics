@@ -181,6 +181,25 @@ Strings.pencil = {
     note = "Sharpened: %d",
 }
 
+Strings.stamp = {
+    name = "STAMP DUTY",
+    help = { "Stamp each form on the", "beat, as it hits the box.", "It shows which button.", "DO NOT STAMP? Don't!" },
+    sections = { "MONDAY, 9:00", "THE DEADLINE", "FRIDAY, 4:59!" },
+    -- What the stamp says, for A, B, left and right. About 8 letters.
+    marks = { "APPROVED", "DENIED", "URGENT", "COPIED" },
+    perfect = "PERFECT!",
+    early = "A BIT EARLY",
+    late = "A BIT LATE",
+    missed = "MISSED ONE!",
+    wrong = "WRONG STAMP!",
+    nothing = "THAT'S THE DESK.",
+    forbidden = "IT SAID DO NOT!",
+    streak = "x%d",
+    done = "ALL IN TRIPLICATE!  +%d",
+    doneBadly = "REFILE EVERYTHING.  +%d",
+    note = "Best run: %d",
+}
+
 Strings.plane = {
     name = "PAPER PLANE",
     help = { "Flick crank to throw.", "Crank back: nose up.", "Forward: nose down.", "Ride vents. Don't stall!" },
@@ -191,6 +210,24 @@ Strings.plane = {
     landedBest = "%.1f m  BEST SO FAR",
     floorMark = "%dm",
     note = "Best: %.1f m",
+}
+
+Strings.ball = {
+    name = "PAPER BALL",
+    help = { "Hold A for power.", "Let go to throw.", "D-pad: farther is worth", "more. Watch the fan!" },
+    ready = { "HOLD A, THEN LET GO", "BALL 2: MIND THE FAN", "BALL 3: BLOCKER!", "BALL 4: FAN ON HIGH", "LAST ONE: DOUBLE!" }, -- about 20 letters
+    -- How it went in. Add as many as you like to any of these.
+    swish = { "SWISH!  +%d", "PURE TRASH!  +%d" },
+    bank = { "OFF THE WALL!  +%d", "BANK SHOT!  +%d" },
+    rattled = { "IT RATTLES IN!  +%d", "LUCKY!  +%d" },
+    streak = "%d IN A ROW!", -- the numbers on the floor go up too
+    -- And how it didn't
+    rimOut = { "RIMMED OUT!", "SO CLOSE!" },
+    short = { "AIR BALL.", "WAY SHORT." },
+    long = { "TOO LONG.", "FILE IT UNDER FLOOR." },
+    blocked = { "REJECTED!", "NOT IN MY OFFICE!" },
+    tooSlow = { "SHOT CLOCK!", "TOO SLOW!" },
+    note = "Made %d of 5",
 }
 
 Strings.vending = {

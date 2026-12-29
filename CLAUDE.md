@@ -36,15 +36,15 @@ Data Disk, then
 Always run the real `pdc` after a change. Until now the code was only tested
 against a homemade stub, because the SDK wasn't available in that chat.
 
-## Status: 10 of 16 events built
+## Status: 12 of 16 events built
 | Hour | Built | Still to build |
 |---|---|---|
 | 9 | Elevator Dash (`elevator`), Hat Trick (`hat`) | |
 | 10 | Coffee Carry (`coffee`), Perfect Pour (`pour`) | |
 | 11 | Water Cooler (`cooler`) | `bingo` |
 | 12 | Microwave (`microwave`) | `fridge` |
-| 1 | Pencil Sharpening (`pencil`) | `stapler` |
-| 2 | Paper Plane (`plane`) | Paper Ball (`archery` slot, to confirm) |
+| 1 | Pencil Sharpening (`pencil`), Stamp Duty (`stamp`) | |
+| 2 | Paper Plane (`plane`), Paper Ball (`ball`) | |
 | 3 | Vending Machine (`vending`) | `shredder` |
 | 4 | Chair Sprint (`chair`) | `boss` |
 
@@ -54,19 +54,9 @@ README has the steps for adding an event.
 ### Ideas for the rest (loose, not agreed in detail)
 - **bingo** Buzzword Bingo (timing): press A when your word is said.
 - **fridge** Fridge Heist (D-pad): grab a lunch, move only when nobody looks.
-- **stapler** Stapler Sprint (rhythm): staple to a beat.
-- **archery** Rubber Band Archery (D-pad up/down to aim, crank for tension, D-pad
-  right to fire): hold too long and it snaps.
 - **shredder** Shredder Hurdles (crank to feed, crank backwards to clear a jam):
   save your tie.
 - **boss** Dodge the Boss (D-pad): sneak out past the cubicles.
-
-Order agreed with Tel: Hat Trick, Water Cooler and Vending Machine (built), then Paper Ball, one at a time, each after Tel has played the last on the device.
-
-- **Paper Ball** (2pm): three-point contest with the trash can. Five shots, an aiming
-  arc swings, A shoots, D-pad moves you (farther is worth more). A desk fan blows
-  the ball; fluttering paper shows the wind. Rim-outs, bank shots, a coworker who
-  jumps to block. The last ball is worth double.
 
 `images/coworker` (a friendly one and the boss, waist up) is unused for now.
 
@@ -117,6 +107,8 @@ Order agreed with Tel: Hat Trick, Water Cooler and Vending Machine (built), then
 - **Fonts are plain ASCII** and text doesn't wrap. Help lines fit about 236 px.
 - **Scene changes** through `Game.go` take effect next frame, so a scene always
   updates before it draws.
+- **Rhythm:** time it from `playdate.sound.getCurrentTime()`, and book the music
+  with `Sfx.playAt`. A synth holds one waiting note, so each sound has its own.
 - **Numbers are 32-bit** on the Playdate, floats and integers. `Rng` keeps its
   values small for that reason.
 
@@ -142,7 +134,8 @@ other, so add new ones to `playdate_stub.py` after checking the official docs.
     .venv/bin/python balance_coffee.py   # shaky-handed coffee players
 
 Also `balance_9am.py`, `balance_10am.py`, `balance_plane.py`,
-`balance_chair.py`, `balance_pencil.py`, `balance_hat.py`, `balance_cooler.py`, `balance_vending.py` and `check_microwave.py`. When you add an event, teach `play_shifts.py` to play it.
+`balance_chair.py`, `balance_pencil.py`, `balance_hat.py`, `balance_cooler.py`, `balance_vending.py`, `balance_ball.py`, `balance_stamp.py`, `check_text.py` (do the how-to
+lines fit?) and `check_microwave.py`. When you add an event, teach `play_shifts.py` to play it.
 
 ## Waiting on Tel
 - Coffee Carry after the tilt rebuild and the startle noises (phone, door,
@@ -153,6 +146,11 @@ Also `balance_9am.py`, `balance_10am.py`, `balance_plane.py`,
   off, from the rattle and the shape of the point?
 - Vending Machine: Tel was happy with the shove. Check the finished art and the
   sumo opening, and that it runs smoothly on the device.
+- Stamp Duty: do stamps feel on the beat on the real device? If everyone comes out
+  late or early, change `LATENCY`. Is the office-noise music any good?
+- Paper Ball: is hold-for-power better than just timing the angle, can you read the
+  wind from the strips, and does the streak bonus (shown in the floor numbers) ever
+  make you step forward to play it safe?
 - Water Cooler is better after its rework, but Tel may revisit it once all the
   games are in.
 - Real sound files. Best first picks: the coffee startles, `microwaveBeep`,
