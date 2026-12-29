@@ -1,15 +1,16 @@
 """Plays whole random shifts and checks the flow."""
 from playdate_stub import PD, OUT
 from PIL import Image
-import collections, balance_chair
+import collections, balance_chair, balance_vending
 p=PD(); L=p.L; g=p.g
 L.execute('local go=Game.go; function Game.go(s) CUR=s go(s) end Game.title()')
-for c in ('Elevator','Badge','Coffee','Pour','Microwave','Plane','Chair','Pencil'): L.execute(f'REAL_{c}={c}.draw; {c}.draw=function(s) if not FAST then REAL_{c}(s) end end')
-kinds=['Elevator','Badge','Coffee','Pour','Microwave','Plane','Chair','Pencil','ClockScene','IntroScene','ScoreScene','ResultsScene','TitleScene']
+for c in ('Elevator','HatTrick','Coffee','Pour','Microwave','Plane','Chair','Pencil','Cooler','Vending'): L.execute(f'REAL_{c}={c}.draw; {c}.draw=function(s) if not FAST then REAL_{c}(s) end end')
+kinds=['Elevator','HatTrick','Coffee','Pour','Microwave','Plane','Chair','Pencil','Cooler','Vending','ClockScene','IntroScene','ScoreScene','ResultsScene','TitleScene']
 kind=lambda:next(k for k in kinds if L.eval(f'getmetatable(CUR)=={k}'))
 shots=[];seen=set();first=collections.Counter();n=0
 L.globals().FAST=True
 F=[0.0,False]
+sumo=balance_vending.Sumo(p,aim=.8,react=.12,heed=True,calm=.62)
 driver=balance_chair.Driver(p,lag=.2,wobble=4)
 def act(k,e):
     if k=='TitleScene' or k=='ScoreScene' and e.t>1 or k=='ResultsScene' and e.t>1: return dict(btn=('a',))
@@ -18,7 +19,9 @@ def act(k,e):
         nxt=[s for s in e.signs.values() if s>e.x]
         if not e.air and (nxt and nxt[0]-e.x<e.speed*.27 or 42.5-e.x<.4): return dict(btn=('b',))
         if n%7==0: return dict(btn=('a',))
-    if k=='Badge' and e.state=='swiping': return dict(crank={'slow':200,'fast':650,'stop':0,'back':-200}[e.steps[e.step].order]*.02)
+    if k=='HatTrick' and e.state=='swinging':
+        p.crankat+=8.6
+        return dict(crank=8.6,btn=('r',) if e.t>3 and 306<p.crankat%360<316 else ())
     p.held=['a'] if k=='Coffee' and not any(q.time and q.time<.25 for q in e.noises.values()) else []
     if k=='Coffee':
         import math; F[0]+=(-e.surface*.9-F[0])*.1; p.tilt=math.sin(math.radians(F[0]))
@@ -29,6 +32,10 @@ def act(k,e):
         return dict(crank=-7 if F[1] else (7 if e.angle<50 else 0))
     if k=='Microwave' and e.state=='cooking' and e.left<.2: return dict(btn=('a',))
     if k=='Chair': return driver.move(e)
+    if k=='Vending': return sumo.move(e)
+    if k=='Cooler':
+        if e.state=='lifting' and n%7==0: return dict(btn=('a' if n%14 else 'b',))
+        p.held=['a'] if e.state=='flying' and e.angle<175-50*(e.air-e.t) else []
     if k=='Pencil' and e.state=='sharpening': return dict(crank=e.limit(e)*.85*.02)
     if k=='Plane':
         if e.state=='ready' and e.t>.5: return dict(crank=20)
@@ -36,7 +43,7 @@ def act(k,e):
     return {}
 shifts=0;path=[]
 while shifts<6:
-    n+=1; assert n<15000*6; k=kind();e=g.CUR
+    n+=1; assert n<20000*6; k=kind();e=g.CUR
     if not path or path[-1]!=k: path.append(k)
     key=None
     if k=='IntroScene' and e.t>.35: key='i'+e.entry['class'].id+str(e.full)
@@ -47,7 +54,7 @@ while shifts<6:
     p.step(**act(k,e)) if not(key and key not in seen) else p.step()
     if key and key not in seen: seen.add(key); shots.append(p.shot().copy()); L.globals().FAST=True
     if k=='ResultsScene' and kind()=='TitleScene':
-        shifts+=1; print([x for x in path if x in kinds[:8]],g.Game.total(),'of',1000*len(g.Game.day),'by frame',n); first[path[2] if 0 else [x for x in path if x in kinds[:8]][0]]+=1; path=[]
+        shifts+=1; print([x for x in path if x in kinds[:10]],g.Game.total(),'of',1000*len(g.Game.day),'by frame',n); first[path[2] if 0 else [x for x in path if x in kinds[:10]][0]]+=1; path=[]
 print(first)
 L.globals().FAST=False
 p.run(.1); p.step(btn=('u',)); p.step(btn=('a',)); [p.step(btn=('d',)) for _ in range(3)]; p.step(); shots.append(p.shot().copy())

@@ -5,13 +5,13 @@
 Schedule = {}
 
 Schedule.slots = {
-    { hour = 9,  events = { { id = "elevator", style = "mash" },    { id = "badge", style = "crank" } } },
+    { hour = 9,  events = { { id = "elevator", style = "mash" },    { id = "hat", style = "crank" } } },
     { hour = 10, events = { { id = "coffee", style = "tilt" },      { id = "pour", style = "crank" } } },
-    { hour = 11, events = { { id = "awake", style = "crank" },      { id = "bingo", style = "timing" } } },
+    { hour = 11, events = { { id = "cooler", style = "mash" },     { id = "bingo", style = "timing" } } },
     { hour = 12, events = { { id = "microwave", style = "timing" }, { id = "fridge", style = "dpad" } } },
     { hour = 1,  events = { { id = "pencil", style = "crank" },     { id = "stapler", style = "rhythm" } } },
     { hour = 2,  events = { { id = "plane", style = "crank" },      { id = "archery", style = "aim" } } },
-    { hour = 3,  events = { { id = "shredder", style = "crank" },   { id = "printer", style = "timing" } } },
+    { hour = 3,  events = { { id = "shredder", style = "crank" },   { id = "vending", style = "dpad" } } },
     { hour = 4,  events = { { id = "chair", style = "crank" },      { id = "boss", style = "dpad" } } },
 }
 

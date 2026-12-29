@@ -101,7 +101,7 @@ def sheet(frames, name):
 
 
 # ------------------------------------------------------------------ our hero
-def hero(a, pose, legs=False):
+def hero(a, pose, legs=False, with_arms=True):
     """Front view, drawn in a 110 x 140 box (waist up) or 110 x 200 (legs)."""
     cx = 55
     if legs:
@@ -120,7 +120,7 @@ def hero(a, pose, legs=False):
         for pts in arms:
             a.limb(pts, 16)
             a.dot(*pts[-1], 8, W, 3)
-    if behind:
+    if behind and with_arms:
         draw_arms()
     # shirt, collar, tie
     a.poly([(38, 74), (72, 74), (88, 88), (84, 140), (26, 140), (22, 88)])
@@ -154,7 +154,7 @@ def hero(a, pose, legs=False):
     else:
         a.d.pieslice(a.b((42, 50, 68, 72)), 0, 180, fill=K)
         a.line([(48, 63), (62, 63)], 2, W)
-    if not behind:
+    if not behind and with_arms:
         draw_arms()
 
 
@@ -486,33 +486,88 @@ def lobby():
     w.save('wet-floor')
 
 
-# ------------------------------------------------------------- badge swipe
-def badge_reader():
-    a = Art(400, 240, W)
-    a.shade(2, lambda d: d.rectangle((0, 0, 400, 240), fill=255))
-    a.rect((-4, -4, 176, 244), W, 3)                      # wall plate
-    for x, y in ((12, 48), (164, 48), (12, 228), (164, 228)):
-        a.dot(x, y, 4, W, 2); a.line([(x - 2, y - 2), (x + 2, y + 2)], 1)
-    a.rect((28, 46, 148, 232), K, 0, r=12)                # reader
-    a.rect((36, 54, 140, 84), W, 0, r=5)                  # its screen, text drawn by code
-    a.rect((88, 92, 100, 224), W, 0, shade=13)            # the slot
-    a.rect((184, 44, 392, 180), W, 3, r=8)                # gauge panel
-    a.save('reader')
-    c = Art(74, 62)                                       # employee card
-    c.rect((0, 0, 73, 61), W, 3, r=6)
-    c.rect((0, 8, 73, 18), K, 0)
-    c.rect((7, 24, 31, 54), W, 2)
-    h = c.at(5, 25, .26); hero(h, 'idle')
-    c.line([(38, 28), (64, 28)], 3); c.line([(38, 36), (58, 36)], 2); c.line([(38, 43), (62, 43)], 2); c.line([(38, 50), (52, 50)], 2)
-    c.save('id-card')
-    c = Art(150, 100)                                     # the same card, close up
-    c.rect((0, 0, 149, 99), W, 4, r=10)
-    c.rect((0, 12, 149, 26), K, 0)
-    c.rect((12, 36, 58, 90), W, 3)
-    photo = Art(43, 51); hero(photo.at(1, 2, .38), 'idle')
-    c.im.alpha_composite(photo.im, (14, 38)); c.rect((12, 36, 58, 90), None, 3)
-    c.line([(72, 44), (134, 44)], 5); c.line([(72, 57), (120, 57)], 3); c.line([(72, 68), (128, 68)], 3); c.line([(72, 79), (106, 79)], 3)
-    c.save('id-card-big')
+# --------------------------------------------------------------- hat trick
+def hat_thing(which):
+    """Your things, facing up. Origin in the middle."""
+    def draw(a):
+        if which == 0:                                    # hat: crown up
+            a.poly([(-11, 4), (-10, -9), (-4, -11), (0, -8), (4, -11), (10, -9), (11, 4)], W, 2.5, 7)
+            a.rect((-11, -1, 11, 4), K, 0); a.oval((-19, 2, 19, 9), W, 2.5, 7)
+        elif which == 1:                                  # coat: collar at the bottom, hem at the top
+            a.poly([(-7, 21), (7, 21), (13, 15), (15, -22), (-15, -22), (-13, 15)], K, 2.5)
+            a.poly([(-12, 15), (-21, 9), (-19, -8), (-13, -8)], K, 2.5); a.poly([(12, 15), (21, 9), (19, -8), (13, -8)], K, 2.5)
+            a.line([(-12, 12), (-13, -8)], 1.5, W); a.line([(12, 12), (13, -8)], 1.5, W)
+            a.line([(0, 14), (0, -22)], 2, W); a.poly([(-7, 21), (7, 21), (0, 8)], W, 2)
+            for y in (2, -6, -14):
+                a.dot(5, y, 1.6, W)
+        else:                                             # umbrella: rolled up, tip at the top
+            a.line([(0, -29), (0, 22)], 2.5)
+            a.poly([(0, -25), (5, 6), (2, 11), (-2, 11), (-5, 6)], K, 0); a.line([(1, -14), (2, 4)], 1.5, W)
+            a.arc((-9, 15, 1, 28), 0, 180, 3)
+    return draw
+
+
+def hat_trick():
+    sheet([spun(hat_thing(k), d) for k in (0, 1, 2) for d in range(0, 360, 15)], 'hat-things')
+    u = Art(64, 64)                                       # popped open
+    u.d.pieslice((4, 6, 60, 54), 180, 360, fill=W, outline=K, width=3)
+    for x in (4, 23, 41):
+        u.d.pieslice((x, 24, x + 19, 36), 180, 360, fill=T, outline=K, width=2)
+    u.line([(32, 2), (32, 56)], 3); u.arc((22, 50, 33, 62), 0, 180, 3)
+    halo(u); u.save('umbrella-open')
+    r = Art(100, 168)                                     # the rack, with its foot at 64 along
+    r.rect((60, 14, 68, 160), W, 2, r=2, shade=9); r.dot(64, 10, 7, W, 3)
+    r.rect((40, 158, 88, 167), K, 0, r=3)
+    for y in (22, 64):
+        r.line([(62, y), (49, y), (45, y - 7)], 4); r.line([(66, y), (79, y), (83, y - 7)], 4)
+    r.poly([(2, 138), (38, 138), (34, 167), (6, 167)], W, 3, 4)          # umbrella stand
+    r.line([(4, 148), (36, 148)], 2)
+    r.save('coat-rack')
+    b = Art(70, 84)                                       # the thrower, minus the arm the crank swings
+    b.line([(33, 54), (22, 76)], 9); b.line([(35, 54), (48, 76)], 9)
+    b.line([(20, 79), (29, 79)], 6); b.line([(46, 79), (56, 79)], 6)
+    b.poly([(28, 32), (42, 32), (44, 56), (26, 56)], W, 2)
+    b.poly([(39, 34), (43, 36), (46, 50), (41, 50)], K, 0)
+    b.rect((24, 6, 47, 32), W, 2, r=9)
+    b.poly([(23, 20), (24, 8), (34, 2), (46, 6), (47, 13), (33, 13), (30, 22)], K, 0)
+    b.dot(42, 19, 5, W, 2); b.dot(43, 19, 1.5); b.line([(37, 19), (30, 18)], 2); b.line([(41, 27), (46, 27)], 2)
+    halo(b); b.save('hurler')
+    fr = []
+    for covered in (0, 1):
+        c = Art(64, 114)
+        for q in (-1, 1):
+            c.line([(32 + 7 * q, 84), (32 + 7 * q, 106)], 9); c.line([(32 + 7 * q, 109), (32 + 12 * q, 109)], 7)
+        if covered:                                       # your coat, with somebody in it
+            c.poly([(20, 12), (44, 12), (53, 32), (57, 90), (7, 90), (11, 32)], K, 3)
+            c.line([(32, 20), (32, 88)], 2, W)
+            for y in (40, 54, 68):
+                c.dot(38, y, 2, W)
+        else:
+            c.rect((15, 48, 49, 90), W, 2, r=7)
+            person(c.at(32, -17, .88), 0)
+            c.d.rectangle((12, 91, 52, 113), fill=T)
+            for q in (-1, 1):
+                c.line([(32 + 7 * q, 88), (32 + 7 * q, 106)], 9); c.line([(32 + 7 * q, 109), (32 + 12 * q, 109)], 7)
+        fr.append(halo(c))
+    sheet(fr, 'hat-coworker')
+    a = Art(400, 240, W)                                  # the hallway
+    a.rect((-4, 36, 34, 218), W, 3, shade=3); a.dot(24, 134, 4, W, 2)    # the door you came in by
+    a.rect((112, 62, 204, 126), W, 3); a.line([(158, 62), (158, 126)], 2) # window, with morning outside
+    a.dot(182, 84, 9, W, 2)
+    a.poly([(114, 124), (114, 100), (128, 100), (128, 88), (142, 88), (142, 108), (156, 108), (156, 124)], K, 0)
+    a.poly([(160, 124), (160, 106), (174, 106), (174, 112), (190, 112), (190, 100), (202, 100), (202, 124)], K, 0)
+    a.line([(0, 180), (400, 180)], 2)
+    a.rect((0, 180, 34, 218), W, 0, shade=3); a.line([(34, 170), (34, 218)], 3)
+    a.rect((0, 216, 400, 240), W, 0, shade=5); a.rect((0, 215, 400, 218), K, 0)
+    a.save('hat-hall')
+    a = Art(132, 132)                                     # pictogram: hat in flight, hook waiting
+    a.dot(66, 66, 65, K)
+    a.poly([(30, 62), (34, 38), (46, 34), (54, 40), (62, 34), (74, 38), (78, 62)], W, 0)
+    a.rect((32, 52, 76, 58), K, 0); a.oval((16, 58, 92, 74), W, 0)
+    a.line([(98, 30), (98, 112)], 7, W); a.line([(98, 62), (112, 62), (116, 52)], 5, W); a.line([(82, 114), (114, 114)], 6, W)
+    for y, x in ((86, 22), (98, 32)):
+        a.line([(x, y), (x + 34, y)], 4, W)
+    a.save('badge-hat')
 
 
 # ------------------------------------------------------- coffee carry, pour
@@ -650,13 +705,6 @@ def badges_9am():
     a.line([(52, 58), (66, 66), (78, 56)], 8, W); a.line([(46, 58), (32, 58), (24, 70)], 8, W)
     a.rect((90, 34, 98, 108), W, 0); a.rect((102, 34, 110, 108), W, 0)
     a.save('badge-elevator')
-    a = Art(132, 132)
-    a.dot(66, 66, 65, K)
-    a.rect((26, 26, 54, 106), W, 0, r=6); a.rect((44, 34, 49, 98), K, 0)
-    a.rect((46, 48, 108, 90), W, 0, r=5); a.rect((46, 55, 108, 63), K, 0)
-    a.dot(62, 76, 6, K); a.line([(76, 72), (98, 72)], 3); a.line([(76, 80), (92, 80)], 3)
-    a.line([(78, 16), (78, 38)], 5, W); a.poly([(68, 32), (88, 32), (78, 43)], W, 0)
-    a.save('badge-badge')
 
 
 def badges():
@@ -789,11 +837,156 @@ def pencils():
     a.save('badge-pencil')
 
 
+# ------------------------------------------------------------ water cooler
+def jug(deg, full, size=84):
+    """Turned clockwise, neck up at 0. The water inside stays level."""
+    def draw(a):
+        a.rect((-20, -16, 20, 30), W, 2.5, r=6)
+        a.poly([(-20, -10), (-7, -24), (7, -24), (20, -10)], W, 2.5); a.rect((-18, -12, 18, -4), W, 0)
+        a.rect((-7, -34, 7, -23), W, 2.5, r=2)
+        a.line([(-20, 4), (20, 4)], 1.5); a.line([(-20, 16), (20, 16)], 1.5)
+    out = spun(draw, deg, size)
+    px = out.im.load()
+    level = size // 2 - 13 if full else size // 2 + 5
+    mask = Image.new('L', (size * 4, size * 4), 0)
+    d, t = ImageDraw.Draw(mask), math.radians(deg)
+    def turn(x, y):
+        return ((size / 2 + x * math.cos(t) - y * math.sin(t)) * 4, (size / 2 + x * math.sin(t) + y * math.cos(t)) * 4)
+    d.polygon([turn(*q) for q in ((-18, 28), (18, 28), (18, -9), (6, -22), (6, -32), (-6, -32), (-6, -22), (-18, -9))], fill=255)
+    mask = mask.resize((size, size), Image.BOX).load()
+    for y in range(level, size):
+        for x in range(size):
+            if mask[x, y] > 200 and px[x, y][0] and (y == level or BAYER[y % 4][x % 4] < 6):
+                px[x, y] = K
+    return out
+
+
+def water_cooler():
+    sheet([jug(d, f) for f in (0, 1) for d in range(0, 360, 10)], 'jug')
+    c = Art(64, 82)
+    c.rect((6, 8, 58, 80), W, 3, r=4)
+    c.rect((14, 0, 50, 12), W, 3, r=3, shade=8)           # collar the neck drops into
+    c.rect((14, 24, 50, 50), W, 2, shade=10)              # tap alcove
+    c.rect((20, 26, 27, 35), K, 0); c.rect((37, 26, 44, 35), W, 2)
+    c.rect((12, 49, 52, 54), K, 0); c.line([(14, 64), (50, 64)], 1); c.line([(14, 70), (50, 70)], 1)
+    c.save('cooler')
+    fr = []
+    for pose in ('idle', 'tense', 'cheer', 'shock'):
+        a = Art(64, 114); hero(a.at(1, 5, .56), pose, legs=True, with_arms=False); fr.append(halo(a))
+    sheet(fr, 'lifter')
+    def coworker(clap):
+        a = Art(64, 114)
+        for q in (-1, 1):
+            a.line([(32 + 7 * q, 84), (32 + 7 * q, 106)], 9); a.line([(32 + 7 * q, 109), (32 + 12 * q, 109)], 7)
+        b = Art(64, 114); person(b.at(32, -17, .88), 0); b.d.rectangle((0, 91, 64, 114), fill=T)
+        a.im.alpha_composite(b.im); a.line([(16, 90), (48, 90)], 2)
+        if clap:
+            a.limb([(19, 52), (18, 66), (30, 62)], 9); a.limb([(45, 52), (46, 66), (34, 62)], 9)
+            for x0, y0, x1, y1 in ((26, 50, 23, 45), (32, 48, 32, 42), (38, 50, 41, 45)):
+                a.line([(x0, y0), (x1, y1)], 2)
+        else:
+            a.limb([(45, 52), (48, 68), (42, 78)], 9)
+            a.limb([(19, 52), (12, 66), (12, 56)], 9)
+            a.poly([(5, 42), (19, 42), (12, 58)], W, 2)   # paper cone
+        return halo(a)
+    sheet([coworker(0), coworker(1)], 'cooler-coworker')
+    f = Art(114, 64); f.im = coworker(0).im.rotate(-90, expand=True); f.save('cooler-floater')
+    a = Art(400, 240, W)
+    a.line([(0, 176), (400, 176)], 2)
+    a.rect((22, 50, 58, 92), W, 3); a.line([(28, 62), (52, 62)], 2); a.line([(28, 70), (52, 70)], 2); a.line([(28, 78), (44, 78)], 2)
+    a.rect((282, 56, 312, 90), W, 2); a.dot(297, 72, 9, W, 2); a.line([(297, 72), (297, 66)], 2); a.line([(297, 72), (301, 74)], 2)
+    a.poly([(6, 184), (36, 184), (32, 216), (10, 216)], W, 2, 8)          # plant
+    for q in (-14, -7, 0, 7, 14):
+        a.line([(21, 184), (21 + q, 140 + abs(q))], 5)
+    a.rect((0, 216, 400, 240), W, 0, shade=4); a.rect((0, 215, 400, 218), K, 0)
+    a.save('cooler-room')
+    a = Art(132, 132)                                     # pictogram: jug overhead
+    a.dot(66, 66, 65, K)
+    a.rect((44, 24, 88, 52), W, 0, r=6); a.rect((58, 14, 74, 26), W, 0, r=2); a.line([(46, 38), (86, 38)], 3)
+    a.dot(66, 66, 9, W); a.line([(66, 80), (66, 92)], 17, W)
+    a.line([(56, 80), (44, 68), (44, 54)], 7, W); a.line([(76, 80), (88, 68), (88, 54)], 7, W)
+    a.line([(60, 96), (48, 106), (48, 118)], 8, W); a.line([(72, 96), (84, 106), (84, 118)], 8, W)
+    a.save('badge-cooler')
+
+
+# -------------------------------------------------------- vending machine
+def vending():
+    a = Art(132, 132)                                     # pictogram: you against the machine
+    a.dot(66, 66, 65, K)
+    a.poly([(64, 100), (80, 28), (118, 38), (102, 110)], W, 0)
+    a.poly([(77, 66), (83, 38), (101, 43), (95, 70)], K, 0)
+    a.dot(38, 46, 10, W); a.line([(34, 62), (30, 80)], 15, W)
+    a.line([(36, 62), (54, 64), (72, 60)], 7, W); a.line([(34, 68), (52, 74), (69, 72)], 7, W)
+    a.line([(32, 84), (46, 94), (44, 110)], 9, W); a.line([(28, 84), (20, 98), (14, 104)], 9, W)
+    a.save('badge-vending')
+    def body(a):                                          # 96 x 152, origin in the middle
+        a.rect((-47, -75, 47, 75), W, 3, r=4)
+        a.rect((-39, -71, 39, -52), K, 0, r=3)
+        t = Art(78, 20); text(t, 39, 1, 'SNACKS', 'lilita-one', 17, W)
+        big = t.im.resize((round(78 * a.s), round(20 * a.s)), Image.NEAREST)
+        a.im.alpha_composite(big, tuple(round(v) for v in (a.ox - 39 * a.s, a.oy - 72 * a.s)))
+        a.rect((-38, -50, 20, 32), W, 3, r=2)             # window; the snacks are drawn by code
+        for y in (-24, 1, 26):
+            a.line([(-36, y + 2), (18, y + 2)], 1.5)
+        a.rect((26, -44, 40, -30), K, 0, r=2)             # display, keypad, coin slot
+        for y in (-22, -14, -6):
+            for x in (29, 37):
+                a.dot(x, y, 2.4)
+        a.rect((30, 6, 36, 20), K, 0, r=2)
+        a.rect((-36, 42, 18, 64), K, 0, r=3); a.rect((-30, 46, 12, 50), W, 0)  # hatch
+    def leaning(deg):
+        out = spun(body, deg, 184, 4)
+        px, t = out.im.load(), math.radians(deg)
+        for y in range(184):                              # shade the case, but not the window
+            for x in range(184):
+                u, v = x - 92, y - 92
+                bx, by = u * math.cos(t) + v * math.sin(t), -u * math.sin(t) + v * math.cos(t)
+                if abs(bx) < 45 and abs(by) < 73 and not (-38 < bx < 20 and -50 < by < 32) and not (-39 < bx < 39 and by < -52) \
+                        and not (-36 < bx < 18 and 42 < by < 64) and px[x, y][0] and BAYER[y % 4][x % 4] < 4:
+                    px[x, y] = K
+        return out
+    angles = list(range(0, 43)) + list(range(46, 91, 4))
+    sheet([leaning(q * d) for q in (1, -1) for d in angles], 'vending')
+    c = Art(24, 24); c.poly([(5, 4), (19, 4), (18, 12), (20, 21), (4, 21), (6, 12)], W, 2, 5); c.dot(12, 13, 4, W, 1)
+    d = Art(24, 24); d.poly([(1, 7), (7, 11), (7, 14), (1, 18)], K, 0); d.poly([(23, 7), (17, 11), (17, 14), (23, 18)], K, 0); d.rect((5, 7, 19, 18), W, 2, r=5); d.line([(10, 8), (8, 17)], 2); d.line([(15, 8), (13, 17)], 2)
+    e = Art(24, 24); e.oval((1, 5, 23, 21), W, 2, shade=4); e.arc((5, 8, 19, 18), 0, 300, 2); e.arc((9, 11, 15, 16), 180, 90, 2)
+    sheet([halo(x) for x in (c, d, e)], 'snacks')
+    fr = []
+    for pose in (0, 1, 2):                                # our hero, sumo style
+        s = Art(90, 118)
+        if pose == 1:
+            s.line([(38, 82), (28, 98), (28, 110)], 11); s.oval((18, 106, 36, 116), K, 0)
+            s.line([(50, 82), (70, 76), (80, 62)], 11); s.oval((73, 50, 87, 66), K, 0)
+        else:
+            for q in (-1, 1):
+                s.line([(44 + 6 * q, 84), (44 + 22 * q, 92), (44 + 20 * q, 110)], 11); s.oval((44 + 24 * q - 11, 107, 44 + 24 * q + 11, 117), K, 0)
+        up = -4 if pose == 1 else 4
+        hero(s.at(13, 7 + up, .56), 'cheer' if pose == 2 else 'tense', with_arms=False)
+        if pose == 2:
+            s.limb([(60, 60 + up), (72, 50), (82, 36)], 9); s.dot(82, 36, 5, W, 2.5)
+            s.limb([(28, 60 + up), (18, 72), (26, 82)], 9)
+        else:
+            s.limb([(28, 60 + up), (16, 70 + up), (26, 84 + up)], 9); s.limb([(60, 60 + up), (72, 70 + up), (62, 84 + up)], 9)
+        fr.append(halo(s))
+    sheet(fr, 'sumo')
+    r = Art(400, 240, W)                                  # the corner by the machines
+    r.line([(0, 176), (400, 176)], 2)
+    r.rect((22, 54, 62, 104), W, 3); r.line([(29, 64), (55, 64)], 3); r.line([(29, 73), (55, 73)], 2); r.line([(29, 81), (55, 81)], 2); r.line([(29, 89), (46, 89)], 2)
+    r.rect((292, 86, 378, 146), W, 3); r.line([(335, 86), (335, 146)], 2); r.poly([(294, 144), (294, 126), (308, 126), (308, 118), (320, 118), (320, 144)], K, 0)
+    r.poly([(344, 144), (344, 122), (358, 122), (358, 130), (376, 130), (376, 144)], K, 0)
+    r.rect((0, 216, 400, 240), W, 0, shade=2); r.rect((0, 215, 400, 218), K, 0)
+    r.oval((60, 220, 348, 262), None, 6)                  # the ring, in rope
+    r.d.arc((62, 222, 346, 260), 180, 360, fill=W, width=2)
+    r.save('snack-room')
+
+
 if __name__ == '__main__':
+    vending()
+    water_cooler()
     pencils()
     chair_sprint()
     title(); clock(); breakroom(); office(); badges()
-    lobby(); badge_reader(); badges_9am()
+    lobby(); hat_trick(); badges_9am()
     glass_mug(); coworkers(); coffee_bar(); startles(); badges_10am()
     sheet([pot(d) for d in range(0, 86, 5)], 'pot')
     sheet([runner(p) for p in ('run1', 'run2', 'run3', 'run4', 'jump', 'dive', 'trip', 'stand')], 'runner')

@@ -41,12 +41,16 @@ Sounds = {
     elevatorDing = { volume = 0.6, wave = "triangle", pitch = 1568, length = 0.5 },
     missedElevator = { volume = 0.5, wave = "triangle", notes = SAD },
 
-    -- Badge Swipe
-    cardSlide = { volume = 0.15, wave = "noise", pitch = 2000, length = 0.01 }, -- as the card moves along
-    accessGranted = { volume = 0.6, wave = "triangle", pitch = 1568, length = 0.5 },
-    accessDenied = { volume = 0.4, wave = "square", pitch = 110, length = 0.4 },
-    cardJam = { volume = 0.25, wave = "square", pitch = 85, length = 0.12 },     -- repeats while you get it wrong
-    helperTalk = { volume = 0.25, wave = "triangle", notes = { { 0, 330, .05 }, { .08, 392, .05 }, { .16, 349, .07 } } }, -- each new line
+    -- Hat Trick
+    hatSwing = { volume = 0.15, wave = "noise", pitch = 700, length = 0.08 },  -- once a turn, if it's quick
+    coatSwing = { volume = 0.25, wave = "noise", pitch = 260, length = 0.14 },
+    hatThrow = { volume = 0.4, wave = "noise", pitch = 600, length = 0.25 },
+    hatLand = { volume = 0.5, wave = "triangle", pitch = 1047, length = 0.2 },
+    hatPerfect = { volume = 0.6, wave = "triangle", notes = { { 0, 1047, .1 }, { .12, 1568, .4 } } },
+    hatFloor = { volume = 0.5, wave = "noise", pitch = 120, length = 0.1 },
+    hatOnCoworker = { volume = 0.4, wave = "triangle", notes = { { 0, 523, .1 }, { .14, 392, .2 } } },
+    coatOnCoworker = { volume = 0.5, wave = "noise", pitch = 200, length = 0.25 },
+    umbrellaPop = { volume = 0.5, wave = "square", notes = { { 0, 200, .04 }, { .06, 700, .06 } } },
 
     -- Coffee Carry
     coffeeStep = { volume = 0.1, wave = "noise", pitch = 250, length = 0.02 },
@@ -73,6 +77,16 @@ Sounds = {
     pourBad = { volume = 0.4, wave = "square", pitch = 110, length = 0.4 },
     pourOverflow = { volume = 0.5, wave = "noise", pitch = 800, length = 0.4 },
 
+    -- Water Cooler
+    coolerHeave = { volume = 0.2, wave = "triangle", pitch = 130, length = 0.05 }, -- every press
+    coolerThrow = { volume = 0.3, wave = "noise", pitch = 400, length = 0.2 },
+    coolerBigThrow = { volume = 0.5, wave = "triangle", notes = { { 0, 262, .06 }, { .07, 392, .06 }, { .14, 784, .2 } } },
+    coolerTurn = { volume = 0.3, wave = "triangle", pitch = 880, length = 0.06 },  -- each full turn
+    coolerSlam = { volume = 0.7, wave = "noise", pitch = 90, length = 0.2 },
+    coolerFlood = { volume = 0.6, wave = "noise", pitch = 900, length = 0.9 },
+    coolerDrop = { volume = 0.6, wave = "noise", pitch = 110, length = 0.25 },
+    coolerClap = { volume = 0.35, wave = "noise", pitch = 1700, length = 0.04 },   -- just the one
+
     -- Microwave
     microwaveOpen = { volume = 0.6, wave = "triangle", pitch = 1568, length = 0.5 },
     microwaveBeep = { volume = 0.5, wave = "square", pitch = 988, length = 0.9 },
@@ -91,6 +105,25 @@ Sounds = {
     ventLift = { volume = 0.3, wave = "triangle", pitch = 520, length = 0.12 },
     hitCeiling = { volume = 0.5, wave = "noise", pitch = 120, length = 0.1 },
     planeLand = { volume = 0.5, wave = "noise", pitch = 120, length = 0.1 },
+
+    -- Vending Machine
+    vendingStomp = { volume = 0.7, wave = "noise", pitch = 75, length = 0.2 },     -- the sumo opening
+    vendingSalt = { volume = 0.25, wave = "noise", pitch = 2600, length = 0.25 },
+    vendingShove = { volume = 0.35, wave = "noise", pitch = 220, length = 0.08 },
+    vendingShoveWeak = { volume = 0.12, wave = "noise", pitch = 500, length = 0.04 }, -- shoved again too soon
+    vendingThud = { volume = 0.35, wave = "triangle", pitch = 70, length = 0.08 },   -- each time it rocks upright
+    vendingRattle = { volume = 0.12, wave = "noise", pitch = 2200, length = 0.03 },
+    vendingGroan = { volume = 0.35, wave = "square", pitch = 55, length = 0.25 },    -- about to go
+    vendingBrace = { volume = 0.45, wave = "square", notes = { { 0, 110, .06 }, { .07, 82, .12 } } },
+    vendingSlam = { volume = 0.8, wave = "noise", pitch = 80, length = 0.25 },       -- saved it
+    vendingSnack1 = { volume = 0.35, wave = "triangle", pitch = 523, length = 0.08 },
+    vendingSnack2 = { volume = 0.4, wave = "triangle", pitch = 784, length = 0.1 },
+    vendingSnack3 = { volume = 0.5, wave = "triangle", notes = { { 0, 1047, .07 }, { .08, 1568, .15 } } },
+    vendingHum = { volume = 0.25, wave = "square", pitch = 65, length = 0.8 },       -- it is about to kick
+    vendingKick = { volume = 0.6, wave = "noise", pitch = 130, length = 0.12 },
+    vendingFall = { volume = 0.4, wave = "triangle", notes = { { 0, 330, .2 }, { .2, 262, .2 }, { .4, 196, .3 } } },
+    vendingCrash = { volume = 0.9, wave = "noise", pitch = 60, length = 0.5 },
+    vendingTimeUp = { volume = 0.5, wave = "triangle", notes = { { 0, 784, .12 }, { .15, 1047, .3 } } },
 
     -- Chair Sprint
     chairKick = { volume = 0.35, wave = "noise", pitch = 420, length = 0.12 },

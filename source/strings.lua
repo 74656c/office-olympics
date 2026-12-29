@@ -78,37 +78,28 @@ Strings.elevator = {
     poster = "HUSTLE",
 }
 
-Strings.badge = {
-    name = "BADGE SWIPE",
-    help = { "Crank to swipe. Do what", "your coworker tells you:", "faster, slower, stop!", "Mistakes cost points." },
-    -- The coworker's speech bubble: about 20 letters, or 28 in smaller type.
-    -- Add or remove lines freely, but keep at least two in each list.
-    hello = { "This reader's finicky.", "Still stuck? Allow me.", "Ugh, this one's the worst." }, -- one per door
-    advice = {
-        slow = { "Slow it down.", "Gently, gently...", "Easy. Nice and slow." },
-        fast = { "You gotta go faster!", "Quick! Faster!", "Speed it up!" },
-        stop = { "Wait, stop!", "Hold it there.", "Stop! Don't move." },
-        back = { "Now back it up.", "Other way! Go back!", "Pull it back a bit." },
+Strings.hat = {
+    name = "HAT TRICK",
+    help = { "Crank to swing it.", "D-pad to let go.", "Swing fast, then time it.", "Hit the coat rack!" },
+    ready = { "HAT: SWING, THEN D-PAD", "COAT: HEAVY! KEEP SWINGING", "UMBRELLA: INTO THE STAND" },
+    hurry = "LET GO! %d",
+    perfect = { "PERFECT!  +%d", "OFFICE GOLD!  +%d" },
+    -- One list for each throw: hat, coat, umbrella. Add as many as you like.
+    landed = {
+        { "ON THE HOOK!  +%d", "HATS OFF!  +%d" },
+        { "HUNG UP!  +%d", "IT'S ON!  +%d" },
+        { "IN THE STAND!  +%d", "STUCK IT!  +%d" },
     },
-    -- When you're not doing it
-    nag = {
-        slow = { "No, SLOWER!", "Too fast! Slow down!" },
-        fast = { "No, FASTER!", "Come on, crank it!" },
-        stop = { "I said STOP!", "Hands off! Stop!" },
-        back = { "No, BACKWARDS!", "Crank the other way!" },
+    missed = {
+        { "SUITS THEM, ACTUALLY.", "WRONG HEAD." },
+        { "WHO TURNED OUT THE LIGHTS?", "NOT A COAT RACK." },
+        { "AND IT'S GONE.", "GOODBYE, MARY POPPINS." },
     },
-    goodbye = { "See? Easy.", "Told you.", "Works every time." },
-    giveUp = { "I'll just let you in.", "...I'll get the door." },
-    -- On the reader
-    door = "DOOR %d/%d",
-    ready = "SWIPE CARD",
-    reading = "READING...",
-    jammed = "ERROR",
-    granted = "WELCOME",
-    denied = "DENIED",
-    finish = "FINISH", -- where the card has to get to
-    note = "You're in.",
-    noteFailed = "Call security",
+    short = { "NOT EVEN CLOSE.", "THE FLOOR IS FINE TOO." },
+    tooLate = { "RIGHT ON YOUR FOOT.", "ARM GAVE OUT." },
+    coworker = { "Um, thanks?", "Hello? Hello?" }, -- under your hat, under your coat
+    note = "Landed %d of 3",
+    noteAll = "Hat trick!",
 }
 
 Strings.coffee = {
@@ -140,6 +131,26 @@ Strings.pour = {
     overflow = "OVERFLOW!  +%d",
     timer = "%.1f",
     note = "Best mug: %d",
+}
+
+Strings.cooler = {
+    name = "WATER COOLER",
+    help = { "Bash B and A to lift.", "Faster throws it higher!", "Hold A to spin right,", "B left. Land neck down!" },
+    jugs = { "JUG 1: HALF EMPTY", "JUG 2: FULL! FASTER SPIN", "JUG 3: IT'S WET! IT SLIPS" },
+    uneven = "USE BOTH ARMS! B AND A",
+    hurry = "LIFT! %d",
+    spin = "B: LEFT  A: RIGHT", -- while the first jug is in the air
+    floors = { "2ND FLOOR", "3RD FLOOR", "ROOF" }, -- on the way up, if you throw it that high
+    -- Landed neck down, after this many turns
+    turns = { "HALF TURN", "1 AND A HALF!", "2 AND A HALF!!" },
+    perfect = "SPLASHLESS! %s  +%d",
+    -- %d:%02d is where the neck points, as a time. Six o'clock is perfect.
+    seated = "%d:%02d. GOOD ENOUGH.  +%d",
+    crooked = "%d:%02d. IT DRIPS A BIT.  +%d",
+    flood = "%d:%02d. SOMEONE GET A MOP.",
+    dropped = "JUST DRINK FROM THE TAP.",
+    clap = "clap.",
+    note = "Perfect jugs: %d",
 }
 
 Strings.microwave = {
@@ -180,6 +191,22 @@ Strings.plane = {
     landedBest = "%.1f m  BEST SO FAR",
     floorMark = "%dm",
     note = "Best: %.1f m",
+}
+
+Strings.vending = {
+    name = "SNACK SUMO",
+    help = { "D-pad: shove with the", "sway, as it stands up.", "Lean it for good snacks.", "Too far? Hold down!" },
+    ready = "SHOVE IT! LEFT, RIGHT, LEFT...",
+    brace = "HOLD DOWN!",
+    bracing = "HNNNNGH!", -- while you do
+    hum = { "< BRRRR", "BRRRR >" }, -- about to kick itself left, or right
+    kick = "KA-CHUNK!",
+    snacks = { "CHIPS", "CANDY!", "HONEY BUN!!" }, -- small lean, medium, nearly over
+    count = "SNACKS %d",
+    timer = "%.1f",
+    timeUp = "SNACK TIME!  +%d",
+    tipped = "TIMBER! HALF POINTS.  +%d",
+    note = "Snacks: %d",
 }
 
 Strings.chair = {

@@ -24,9 +24,10 @@ edited text, sounds or tuning since. `README.md` covers the file layout.
 
 If nothing seems to start, check that the Simulator isn't paused.
 
-**On the Playdate:** the Simulator's Upload Game to Device got stuck on
-"waiting for playdate disk". What works: on the Playdate, Settings > System >
-Reboot to Data Disk, then
+**On the Playdate:** Tel uses the Simulator's Upload Game to Device, which works
+now. Open the new build in the Simulator first. If it gets stuck on "waiting for
+playdate disk" (it has before): on the Playdate, Settings > System > Reboot to
+Data Disk, then
 
     rm -rf /Volumes/PLAYDATE/Games/NineToFive.pdx
     cp -R NineToFive.pdx /Volumes/PLAYDATE/Games/
@@ -35,23 +36,22 @@ Reboot to Data Disk, then
 Always run the real `pdc` after a change. Until now the code was only tested
 against a homemade stub, because the SDK wasn't available in that chat.
 
-## Status: 8 of 16 events built
+## Status: 10 of 16 events built
 | Hour | Built | Still to build |
 |---|---|---|
-| 9 | Elevator Dash (`elevator`), Badge Swipe (`badge`) | |
+| 9 | Elevator Dash (`elevator`), Hat Trick (`hat`) | |
 | 10 | Coffee Carry (`coffee`), Perfect Pour (`pour`) | |
-| 11 | | `awake`, `bingo` |
+| 11 | Water Cooler (`cooler`) | `bingo` |
 | 12 | Microwave (`microwave`) | `fridge` |
 | 1 | Pencil Sharpening (`pencil`) | `stapler` |
-| 2 | Paper Plane (`plane`) | `archery` |
-| 3 | | `shredder`, `printer` |
+| 2 | Paper Plane (`plane`) | Paper Ball (`archery` slot, to confirm) |
+| 3 | Vending Machine (`vending`) | `shredder` |
 | 4 | Chair Sprint (`chair`) | `boss` |
 
 Hours with nothing built are skipped, and the clock spins past them. The
 README has the steps for adding an event.
 
 ### Ideas for the rest (loose, not agreed in detail)
-- **awake** Stay Awake (crank): your head droops in a meeting; nudge it up.
 - **bingo** Buzzword Bingo (timing): press A when your word is said.
 - **fridge** Fridge Heist (D-pad): grab a lunch, move only when nobody looks.
 - **stapler** Stapler Sprint (rhythm): staple to a beat.
@@ -59,13 +59,23 @@ README has the steps for adding an event.
   right to fire): hold too long and it snaps.
 - **shredder** Shredder Hurdles (crank to feed, crank backwards to clear a jam):
   save your tie.
-- **printer** Printer Fight (timing): follow button prompts, then hit it.
 - **boss** Dodge the Boss (D-pad): sneak out past the cubicles.
 
-11am is next. `images/coworker` (a friendly one and the boss) is used in Badge
-Swipe, and would suit the meeting too.
+Order agreed with Tel: Hat Trick, Water Cooler and Vending Machine (built), then Paper Ball, one at a time, each after Tel has played the last on the device.
+
+- **Paper Ball** (2pm): three-point contest with the trash can. Five shots, an aiming
+  arc swings, A shoots, D-pad moves you (farther is worth more). A desk fan blows
+  the ball; fluttering paper shows the wind. Rim-outs, bank shots, a coworker who
+  jumps to block. The last ball is worth double.
+
+`images/coworker` (a friendly one and the boss, waist up) is unused for now.
 
 ## Design rules
+- Every event is a boring office action turned into a sport.
+- When an event uses the crank, it should match the real motion. Pencil Sharpening
+  works because the crank IS the sharpener handle.
+- Don't make the player watch a gauge. Show it in the scene instead.
+- The office is slightly retro: fax, Rolodex, paper-cone water cooler.
 - Every event uses a different physical action, not just a different picture.
 - Never need A or B while cranking: they're all on the right-hand side. Pair the
   crank with the D-pad instead, which is under the left thumb.
@@ -87,12 +97,12 @@ Swipe, and would suit the meeting too.
   a rubber-stamped grade (850 / 650 / 400 cutoffs). Medals are only at 5:00.
 - "Clock In" as a menu name: unclear.
 - Coworkers bumping you in Coffee Carry: replaced by noises that startle you.
-- The needle gauge in Badge Swipe: you watched the gauge, not the card.
+- Water Cooler with a pause at the top, A to flip and A to slam: how fast you
+  bashed didn't matter, and the jug flew to the cooler by itself. No skill in it.
 - Pencil Sharpening as three pencils with a rule each (nobody has seen a knot on a
   pencil), or as one long pencil. Now it's as many as you can in 30 seconds.
-- Badge Swipe with a secret speed per door and a queue of coworkers: guessing
-  was too hard and nobody could tell what the people were for. Now one coworker
-  at a time says what to do ("you gotta go faster", "slow it down").
+- Badge Swipe, in any form (needle gauge, secret speeds, a coworker giving orders):
+  swiping a card isn't a turning motion, and it was fiddly. It's in git history.
 
 ## Lessons learned
 - **Tilt:** `readAccelerometer()` gives gravity's direction, so x is positive
@@ -132,7 +142,7 @@ other, so add new ones to `playdate_stub.py` after checking the official docs.
     .venv/bin/python balance_coffee.py   # shaky-handed coffee players
 
 Also `balance_9am.py`, `balance_10am.py`, `balance_plane.py`,
-`balance_chair.py`, `balance_pencil.py` and `check_microwave.py`. When you add an event, teach `play_shifts.py` to play it.
+`balance_chair.py`, `balance_pencil.py`, `balance_hat.py`, `balance_cooler.py`, `balance_vending.py` and `check_microwave.py`. When you add an event, teach `play_shifts.py` to play it.
 
 ## Waiting on Tel
 - Coffee Carry after the tilt rebuild and the startle noises (phone, door,
@@ -141,7 +151,10 @@ Also `balance_9am.py`, `balance_10am.py`, `balance_plane.py`,
 - Chair Sprint on a real crank: is steering and kicking at once comfortable?
 - Pencil Sharpening on a real crank: is it clear when to ease
   off, from the rattle and the shape of the point?
-- Badge Swipe with the coworker's advice: is it clear, and is there time to react?
+- Vending Machine: Tel was happy with the shove. Check the finished art and the
+  sumo opening, and that it runs smoothly on the device.
+- Water Cooler is better after its rework, but Tel may revisit it once all the
+  games are in.
 - Real sound files. Best first picks: the coffee startles, `microwaveBeep`,
   `elevatorDing`, `stamp`, `trip`.
 - Before release: final name (the logo is artwork, plus `source/pdxinfo`),

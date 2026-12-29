@@ -27,7 +27,7 @@ class PD:
           font=strict("font",{new=function(p) return setmetatable({p=py.loadf(p)},F) end}),
           setColor=function(c) py.color(c) end,setPattern=function(p) assert(#p==8); py.pattern(p) end,
           setLineWidth=function(w) py.lw(w) end,setLineCapStyle=function() end,setImageDrawMode=function(m) py.dm(m) end,
-          clear=function(c) py.clear(c) end,setClipRect=function(a,b,c,d) py.setclip(a,b,c,d) end,clearClipRect=function() py.setclip() end})
+          clear=function(c) py.clear(c) end,setClipRect=function(a,b,c,d) py.setclip(a,b,c,d) end,clearClipRect=function() py.setclip() end,setDrawOffset=function(x,y) py.offset(x,y) end})
         for _,n in ipairs{"fillRect","fillRoundRect","drawRoundRect","fillCircleAtPoint","drawLine","fillTriangle"} do gfx[n]=function(...) py.shape(n,...) end end
         local syn={setADSR=function() end,playNote=function(_,p,v,l) assert(p and v and l); py.note(p) end}
         playdate=strict("playdate",{graphics=gfx,kButtonA="a",kButtonB="b",kButtonUp="u",kButtonDown="d",kButtonLeft="l",kButtonRight="r",startAccelerometer=function() ACC=true end,stopAccelerometer=function() ACC=false end,readAccelerometer=function() if ACC then return py.gx(),1,0 end end,buttonIsPressed=function(b) return py.isheld(b) end,
@@ -90,7 +90,10 @@ class PD:
         if s.clip:
             x,y,w,h=map(int,s.clip); k=Image.new('1',(400,240),0); k.paste(1,(x,y,x+w,y+h)); m=ImageChops.logical_and(m,k)
         s.scr.paste(src,(0,0),m)
+    off=(0,0)
+    def offset(s,x,y): s.off=(int(x),int(y))
     def img(s,i,x,y,flip=None):
+        x,y=x+s.off[0],y+s.off[1]
         if (flip or 0)&1: i=i.transpose(Image.FLIP_LEFT_RIGHT)
         if (flip or 0)&2: i=i.transpose(Image.FLIP_TOP_BOTTOM)
         x,y=int(x),int(y); m=Image.new('1',(400,240),0); m.paste(i.getchannel('A').convert('1'),(x,y))
@@ -99,6 +102,7 @@ class PD:
         s.put(src,m)
     def shape(s,n,*a):
         m=Image.new('1',(400,240),0); d=ImageDraw.Draw(m); a=[round(v) for v in a]
+        for i in range({'drawLine':4,'fillTriangle':6}.get(n,2)): a[i]+=s.off[i%2]
         if n=='fillRect': d.rectangle((a[0],a[1],a[0]+a[2]-1,a[1]+a[3]-1),fill=1)
         elif n=='fillRoundRect': d.rounded_rectangle((a[0],a[1],a[0]+a[2]-1,a[1]+a[3]-1),a[4],fill=1)
         elif n=='drawRoundRect': d.rounded_rectangle((a[0]-1,a[1]-1,a[0]+a[2],a[1]+a[3]),a[4],outline=1,width=s.lwid)
