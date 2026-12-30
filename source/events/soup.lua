@@ -3,7 +3,6 @@
 -- tomato, noodles that fly off easily, and chili that heats up again.
 -- Holding B blows too, for anyone who can't or won't.
 local gfx <const> = playdate.graphics
-local mic <const> = playdate.sound.micinput
 local S <const> = Strings.soup
 
 Soup = {
@@ -58,12 +57,7 @@ local TABLE <const> = 192
 local SPOON_X <const>, SPOON_Y <const> = 196, 122
 local MOUTH_X <const>, MOUTH_Y <const> = 84, 118
 local UMBRELLA_X <const> = 262
-local listening, asked, tested = false, false, false
-
-function Soup.stopListening()
-    if listening then mic.stopListening() end
-    listening = false
-end
+local tested = false
 
 function Soup.new(rng)
     return setmetatable({
@@ -71,14 +65,6 @@ function Soup.new(rng)
         heat = 1, full = 1, eaten = 0, spoons = 0, burns = 0, spilled = 0, drops = {}, splats = {}, dropTime = 0,
         course = 0, still = 0, tested = 0, testSum = 0,
     }, Soup)
-end
-
-function Soup:listen()
-    if not asked then
-        asked = true
-        mic.requestAccess(S.reason) -- stops here while the Playdate asks, the first time
-    end
-    listening = mic.startListening() and true or false
 end
 
 function Soup:sound(name)
@@ -105,12 +91,12 @@ end
 
 function Soup:measureBreath(dt)
     self.deaf = math.max(0, self.deaf - dt)
-    self.level = listening and mic.getLevel() or 0
+    self.level = Mic.level()
     local target = 0
     if self.state == "ready" then
         self.steady = (self.steady or self.level) + (self.level - (self.steady or self.level)) * 0.1
         if self.t > 0.3 then self.room = math.min(self.room, self.steady) end
-    elseif listening and self.deaf == 0 then
+    elseif Mic.on and self.deaf == 0 then
         target = math.max(0, self.level - self.room - NOISE) / tooHard
     end
     if playdate.buttonIsPressed(playdate.kButtonB) then
@@ -178,7 +164,7 @@ function Soup:eat()
 end
 
 function Soup:finish()
-    Soup.stopListening()
+    Mic.stop()
     self.state, self.t, self.sayTime, self.breath = "done", 0, nil, 0
     self.points = round(math.min(1000, 1000 * self.eaten / FULL_MARKS))
     self.message = string.format(self.points >= 400 and S.done or S.doneBadly, self.points)
@@ -211,7 +197,7 @@ end
 function Soup:update(dt)
     if not self.started then
         self.started = true
-        self:listen()
+        Mic.start(S.reason)
         return
     end
     self.t = self.t + dt
@@ -230,7 +216,7 @@ function Soup:update(dt)
     self:measureBreath(dt)
     if self.state == "ready" then
         if self.t > 1.2 then
-            if listening and not tested then self.state, self.t = "testing", 0 else self:scoop() end
+            if Mic.on and not tested then self.state, self.t = "testing", 0 else self:scoop() end
         end
         return
     end
@@ -355,7 +341,7 @@ function Soup:draw()
     panel(334, 6, 60, 27, 5)
     text(Fonts.body, string.format(S.timer, math.max(0, TIME - self.clock)), 364, 10, "center")
     if self.state == "ready" then
-        banner(listening and S.ready or S.noMic, 200, 8)
+        banner(Mic.on and S.ready or S.noMic, 200, 8)
     elseif self.state == "testing" then
         banner(S.test, 200, 8)
     elseif self.state ~= "done" then

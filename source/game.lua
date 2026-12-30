@@ -15,7 +15,7 @@ end
 
 function Game.title()
     playdate.stopAccelerometer() -- in case Coffee Carry or Home Time was quit halfway
-    Soup.stopListening() -- or Hot Soup
+    Mic.stop() -- or Hot Soup, or Printer Error
     Sfx.hush()
     Game.go(TitleScene.new())
 end

@@ -119,6 +119,13 @@ Sounds = {
     beatPhone2 = { volume = 0.2, wave = "triangle", pitch = 932, length = 0.1 },
     beatPhone3 = { volume = 0.2, wave = "triangle", pitch = 698, length = 0.1 },
 
+    -- Printer Error. Keep these short: the microphone can hear them
+    printerError = { volume = 0.3, wave = "square", pitch = 740, length = 0.06 },
+    printerPage = { volume = 0.3, wave = "noise", pitch = 1200, length = 0.12 },
+    printerJam = { volume = 0.5, wave = "square", notes = { { 0, 196, .12 }, { .14, 139, .25 } } },
+    printerDone = { volume = 0.5, wave = "triangle", notes = FANFARE },
+    printerDoneBadly = { volume = 0.5, wave = "triangle", notes = SAD },
+
     -- Home Time
     homeStep = { volume = 0.1, wave = "noise", pitch = 300, length = 0.02 },
     homeRattle = { volume = 0.2, wave = "noise", notes = { { 0, 1800, .03 }, { .08, 1800, .03 }, { .16, 1800, .03 }, { .24, 1800, .03 } } },

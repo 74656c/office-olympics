@@ -1247,7 +1247,52 @@ def home_time():
     h.save('home-hall')
 
 
+# -------------------------------------------------------- printer error
+def printer():
+    def device(a):                                        # a little Playdate, 0,0 in the middle
+        a.rect((-20, -21, 20, 21), W, 3, r=4); a.rect((-15, -16, 15, 3), K, 0); a.dot(11, 12, 4, K)
+        a.line([(-13, 12), (-5, 12)], 3); a.line([(-9, 8), (-9, 16)], 3)
+    fr = []
+    a = Art(100, 100); device(a.at(40, 54))               # crank it
+    a.line([(62, 54), (74, 54), (74, 32)], 5); a.dot(74, 28, 6, W, 3)
+    a.arc((52, 8, 96, 52), 200, 100, 4); a.poly([(64, 52), (76, 45), (78, 58)], K, 0); fr.append(a)
+    a = Art(100, 100); device(a.at(50, 50))               # shake it
+    for q in (-1, 1):
+        for r in (28, 38):
+            a.line([(50 + q * r, 34), (50 + q * (r + 5), 50), (50 + q * r, 66)], 4)
+    fr.append(a)
+    a = Art(100, 100)                                     # blow
+    a.dot(28, 50, 24, W, 3); a.dot(26, 42, 3); a.dot(40, 42, 3); a.dot(46, 57, 6, K); a.arc((14, 48, 32, 66), 60, 250, 2)
+    for y, x in ((40, 88), (56, 96), (72, 86)):
+        a.line([(60, 56 + (y - 56) * .5), (x, y)], 4)
+    fr.append(a)
+    a = Art(100, 100); a.dot(50, 50, 42, K); a.dot(50, 50, 35, W); a.dot(50, 50, 31, K)   # press A
+    text(a, 50, 18, 'A', 'lilita-one', 52, W); fr.append(a)
+    sheet(fr, 'printer-icon')
+    p = Art(140, 118)                                     # the machine
+    p.poly([(34, 40), (40, 4), (100, 4), (106, 40)], W, 3)                # paper going in
+    for y in (14, 22, 30):
+        p.line([(50, y), (90, y)], 2)
+    p.rect((6, 34, 134, 114), W, 3, r=8); p.rect((6, 34, 134, 44), K, 0, r=4)
+    p.rect((36, 44, 96, 76), K, 0, r=4)                                   # its screen
+    for x in (106, 118):
+        p.dot(x, 54, 4, W, 2)
+    p.dot(112, 67, 4)
+    p.rect((20, 86, 136, 92), K, 0, r=2); p.rect((20, 98, 120, 108), W, 2, r=2); p.line([(60, 103), (80, 103)], 3)
+    halo(p); p.save('printer')
+    r = Art(400, 240, W)                                  # copy corner
+    r.line([(0, 168), (400, 168)], 2)
+    r.save('printer-room')
+    a = Art(132, 132)                                     # pictogram: printer with a warning
+    a.dot(66, 66, 65, K)
+    a.rect((44, 26, 88, 58), W, 0); a.rect((28, 54, 104, 92), W, 0, r=5); a.rect((44, 82, 88, 112), W, 0)
+    a.line([(40, 82), (92, 82)], 4); a.line([(52, 92), (80, 92)], 3); a.line([(52, 101), (72, 101)], 3)
+    a.line([(66, 32), (66, 46)], 6); a.dot(66, 53, 3.5)
+    a.save('badge-printer')
+
+
 if __name__ == '__main__':
+    printer()
     home_time()
     soup()
     shredder()

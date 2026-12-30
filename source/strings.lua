@@ -291,6 +291,42 @@ Strings.vending = {
     note = "Snacks: %d",
 }
 
+Strings.printer = {
+    name = "PRINTER ERROR",
+    help = { "Do what the error says!", "Crank, shake, blow or A.", "Every fix prints a page.", "Get it wrong and it jams." },
+    reason = "Blow on the printer to cool it down.", -- when the Playdate asks to use the microphone
+    ready = "PRINTING 1 OF 9,999...",
+    -- Under the picture: crank, shake, blow, press
+    actions = { "CRANK!", "SHAKE!", "BLOW!", "PRESS A!" },
+    buttons = { "", "or left, right", "or B", "" },
+    noMic = "press B",
+    -- The errors, one list for each action. About 30 letters. They're used in
+    -- order, so put the sensible ones first and the silly ones last.
+    crank = {
+        "PAPER JAM", "ROLLER STUCK", "FEED PAPER BY HAND", "PLEASE REWIND TO PAGE 1",
+        "WIND UP THE INTERN", "START THE ENGINE", "PRINTER WOULD LIKE A FAX", "CHURN THE BUTTER",
+    },
+    shake = {
+        "TONER LOW", "TONER STUCK", "TONER ASLEEP", "SHAKE WELL BEFORE PRINTING",
+        "PAGE WON'T LET GO", "PRINTER HAS NODDED OFF", "INK HAS SEPARATED. SO SAD.", "ONE MARTINI, PLEASE",
+    },
+    blow = {
+        "OVERHEATING", "DUST IN TRAY 2", "CRUMBS DETECTED", "ON FIRE. ONLY A BIT.",
+        "SOMETHING IN MY EYE", "IT'S MY BIRTHDAY. CANDLES!", "SOUP DETECTED", "PLAY ME A LITTLE TUNE",
+    },
+    press = {
+        "PRESS OK TO CONTINUE", "ARE YOU SURE?", "ARE YOU REALLY SURE?", "PC LOAD LETTER",
+        "ACCEPT ALL COOKIES?", "AGREE TO 94 PAGES OF TERMS", "RATE THIS PRINTER 5 STARS", "SAY SORRY",
+    },
+    wrong = { "THAT'S NOT IT. JAMMED!", "NOW YOU'VE DONE IT.", "PLEASE DON'T DO THAT." },
+    slow = { "TOO SLOW. JAMMED!", "TIMED OUT.", "PRINTER GAVE UP ON YOU." },
+    count = "%d",
+    timer = "%.1f",
+    finalPage = { "REMINDER:", "We are going", "paperless." },
+    done = "JOB COMPLETE  +%d",
+    note = "Pages: %d",
+}
+
 Strings.home = {
     name = "HOME TIME",
     help = { "The rack throws your", "things back! Tilt to run", "and catch them. You get", "one chance at each." },

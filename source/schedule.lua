@@ -8,7 +8,7 @@ Schedule = {}
 Schedule.slots = {
     { hour = 9,  events = { { id = "hat", style = "crank" } } },
     { hour = 10, events = { { id = "coffee", style = "tilt" },      { id = "pour", style = "crank" } } },
-    { hour = 11, events = { { id = "cooler", style = "mash" } } },
+    { hour = 11, events = { { id = "cooler", style = "mash" },      { id = "printer", style = "mix" } } },
     { hour = 12, events = { { id = "microwave", style = "timing" }, { id = "soup", style = "blow" } } },
     { hour = 1,  events = { { id = "pencil", style = "crank" },     { id = "stamp", style = "rhythm" } } },
     { hour = 2,  events = { { id = "plane", style = "crank" },      { id = "ball", style = "aim" } } },

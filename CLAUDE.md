@@ -36,12 +36,12 @@ Data Disk, then
 Always run the real `pdc` after a change. Until now the code was only tested
 against a homemade stub, because the SDK wasn't available in that chat.
 
-## Status: 15 events built
+## Status: 16 events built
 | Hour | Built | Still to build |
 |---|---|---|
 | 9 | Hat Trick (`hat`), every day | |
 | 10 | Coffee Carry (`coffee`), Perfect Pour (`pour`) | |
-| 11 | Water Cooler (`cooler`) | one more (Toner Shake?) |
+| 11 | Water Cooler (`cooler`), Printer Error (`printer`) | |
 | 12 | Microwave (`microwave`), Hot Soup (`soup`) | |
 | 1 | Pencil Sharpening (`pencil`), Stamp Duty (`stamp`) | |
 | 2 | Paper Plane (`plane`), Paper Ball (`ball`) | |
@@ -53,8 +53,6 @@ Hours with nothing built are skipped, and the clock spins past them. The
 README has the steps for adding an event.
 
 ### Ideas for the rest (loose, not agreed in detail)
-- **11am** Toner Shake: shake the Playdate in a steady rhythm to squeeze a few more copies
-  out of the cartridge. Too wild and it bursts.
 - Tel likes the physical ones best (tilting, blowing), and six events already use the crank.
 
 `images/coworker` (a friendly one and the boss, waist up) is unused for now.
@@ -70,7 +68,7 @@ README has the steps for adding an event.
   crank with the D-pad instead, which is under the left thumb.
 - 20 to 40 seconds per event. Scores are always 0 to 1000, so days compare.
 - 9:00 is always Hat Trick and 5:00 is always Home Time, where the coat rack throws it all
-  back. The hours between have up to two events, picked at random, never the same `style` twice running
+  back. The hours between have two events each, picked at random, never the same `style` twice running
   where avoidable. That is why each event has a `style` in `schedule.lua`.
 - **Random Shift** is new every time; **Today's Shift** is seeded by the date
   and the same for everyone. So use the `rng` passed to `new(rng)` for anything
@@ -116,7 +114,7 @@ README has the steps for adding an event.
   updates before it draws.
 - **Rhythm:** time it from `playdate.sound.getCurrentTime()`, and book the music
   with `Sfx.playAt`. A synth holds one waiting note, so each sound has its own.
-- **Microphone:** `getLevel()` also hears the game's own speaker, so ignore it briefly after
+- **Microphone:** use `Mic` in `mic.lua`. `getLevel()` also hears the game's own speaker, so ignore it briefly after
   a sound. Measure the room's noise first, and always offer a button instead. Stop listening
   when the event ends or is quit.
 - **Numbers are 32-bit** on the Playdate, floats and integers. `Rng` keeps its
@@ -145,10 +143,12 @@ other, so add new ones to `playdate_stub.py` after checking the official docs.
     .venv/bin/python balance_coffee.py   # shaky-handed coffee players
 
 Also `balance_9am.py`, `balance_10am.py`, `balance_plane.py`,
-`balance_chair.py`, `balance_pencil.py`, `balance_hat.py`, `balance_cooler.py`, `balance_vending.py`, `balance_ball.py`, `balance_stamp.py`, `balance_shredder.py`, `balance_soup.py`, `balance_home.py`, `check_text.py` (do the how-to
+`balance_chair.py`, `balance_pencil.py`, `balance_hat.py`, `balance_cooler.py`, `balance_vending.py`, `balance_ball.py`, `balance_stamp.py`, `balance_shredder.py`, `balance_soup.py`, `balance_home.py`, `balance_printer.py`, `check_text.py` (do the how-to
 lines fit?) and `check_microwave.py`. When you add an event, teach `play_shifts.py` to play it.
 
 ## Waiting on Tel
+- Printer Error: do shakes and blows register on the real Playdate, and does one ever set
+  off the next error or jam it by accident? The thresholds are at the top of `printer.lua`.
 - Home Time: the running by tilt is ok, but the three single catches are new. Is each one
   fair, and is there time to reach the coat?
 - Hot Soup: Tel loved the blowing in the rough version, with the limit (`tooHard`) at 0.30.

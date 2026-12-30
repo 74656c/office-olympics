@@ -7,4 +7,8 @@ for q in L.eval('Schedule.built()').values():
     for font,most,lines in (('big',396,[c.name]),('body',236,list(c.help.values()))):
         for s in lines:
             if width(font,s)>most: bad+=1; print(f'{c.id}: "{s}" is {width(font,s)} px, the most is {most}')
+q=L.eval('Strings.printer')
+for name in ('crank','shake','blow','press','wrong','slow'):
+    for s in q[name].values():
+        if width('body',s)>372: bad+=1; print(f'printer {name}: "{s}" is {width("body",s)} px, the most is 372')
 print('text too wide:',bad)

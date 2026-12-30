@@ -1,17 +1,18 @@
 """Plays whole random shifts and checks the flow."""
 from playdate_stub import PD, OUT
 from PIL import Image
-import collections, balance_chair, balance_vending, balance_ball, balance_stamp, balance_shredder, balance_soup, balance_home, sys
+import collections, balance_chair, balance_vending, balance_ball, balance_stamp, balance_shredder, balance_soup, balance_home, balance_printer, sys
 HOW_MANY=int(sys.argv[1]) if len(sys.argv)>1 else 6   # shifts to play; run a few copies at once to go quicker
 p=PD(); p.ms+=7919*int(sys.argv[2]) if len(sys.argv)>2 else 0; L=p.L; g=p.g
 L.execute('local go=Game.go; function Game.go(s) CUR=s go(s) end Game.title()')
-for c in ('Elevator','HatTrick','Coffee','Pour','Microwave','Plane','Chair','Pencil','Cooler','Vending','PaperBall','StampDuty','Shredder','Soup','HomeTime'): L.execute(f'REAL_{c}={c}.draw; {c}.draw=function(s) if not FAST then REAL_{c}(s) end end')
-kinds=['Elevator','HatTrick','Coffee','Pour','Microwave','Plane','Chair','Pencil','Cooler','Vending','PaperBall','StampDuty','Shredder','Soup','HomeTime','ClockScene','IntroScene','ScoreScene','ResultsScene','TitleScene']
+for c in ('Elevator','HatTrick','Coffee','Pour','Microwave','Plane','Chair','Pencil','Cooler','Vending','PaperBall','StampDuty','Shredder','Soup','HomeTime','PrinterError'): L.execute(f'REAL_{c}={c}.draw; {c}.draw=function(s) if not FAST then REAL_{c}(s) end end')
+kinds=['Elevator','HatTrick','Coffee','Pour','Microwave','Plane','Chair','Pencil','Cooler','Vending','PaperBall','StampDuty','Shredder','Soup','HomeTime','PrinterError','ClockScene','IntroScene','ScoreScene','ResultsScene','TitleScene']
 kind=lambda:next(k for k in kinds if L.eval(f'getmetatable(CUR)=={k}'))
 shots=[];seen=set();first=collections.Counter();n=0
 L.globals().FAST=True
 F=[0.0,False]
 sumo=balance_vending.Sumo(p,aim=.8,react=.12,heed=True,calm=.62)
+fixer=balance_printer.Fixer(p)
 catcher=balance_home.Catcher(p)
 eater=balance_soup.Eater(p)
 feeder=balance_shredder.Feeder(p)
@@ -41,6 +42,7 @@ def act(k,e):
     if k=='Vending': return sumo.move(e)
     if k=='PaperBall': return shooter.move(e)
     if k=='StampDuty': return clerk.move(e)
+    if k=='PrinterError': return fixer.move(e)
     if k=='HomeTime': return catcher.move(e)
     if k=='Soup': return eater.move(e)
     if k=='Shredder': return feeder.move(e)
@@ -65,7 +67,7 @@ while shifts<HOW_MANY:
     p.step(**act(k,e)) if not(key and key not in seen) else p.step()
     if key and key not in seen: seen.add(key); shots.append(p.shot().copy()); L.globals().FAST=True
     if k=='ResultsScene' and kind()=='TitleScene':
-        shifts+=1; print([x for x in path if x in kinds[:15]],g.Game.total(),'of',1000*len(g.Game.day),'by frame',n); first[path[2] if 0 else [x for x in path if x in kinds[:15]][0]]+=1; path=[]
+        shifts+=1; print([x for x in path if x in kinds[:16]],g.Game.total(),'of',1000*len(g.Game.day),'by frame',n); first[path[2] if 0 else [x for x in path if x in kinds[:16]][0]]+=1; path=[]
 print(first)
 L.globals().FAST=False
 p.run(.1); p.step(btn=('u',)); p.step(btn=('a',)); [p.step(btn=('d',)) for _ in range(3)]; p.step(); shots.append(p.shot().copy())
