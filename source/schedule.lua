@@ -24,7 +24,7 @@ function Schedule.register(id, class)
     Schedule.classes[id] = class
 end
 
--- Every finished event in clock order, for the practice menu
+-- Every finished event in clock order, for the arcade
 function Schedule.built()
     local list = {}
     for _, slot in ipairs(Schedule.slots) do

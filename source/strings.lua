@@ -12,11 +12,49 @@
 Strings = {}
 
 Strings.title = {
-    menu = { "Random Shift", "Today's Shift", "Practice" },             -- 18 letters
-    about = { "New every time", "Same for everyone", "Play one event" }, -- 22 letters
+    menu = { "Today's Shift", "Arcade", "Scoreboard" },       -- 18 letters
+    about = { "Same for everyone", "Play any event", "Today's top scores" }, -- 22 letters
+    -- Under Today's Shift
+    oneGo = "One go a day",
+    partway = "Carry on: %d done",
+    done = "Done for today",
+    score = "SCORE %d",
+    -- In the Playdate's system menu
+    quit = "quit shift",
+    reset = "reset scores",
+}
+
+-- The list of every event
+Strings.arcade = {
+    title = "ARCADE",
     back = "B: back",
-    best = "BEST %d",
-    quit = "quit shift", -- in the Playdate's system menu
+    unplayed = "-",
+    notYet = "NOT PLAYED YET",
+    -- Best to worst: short versions of the grades on the result card. About 15 letters.
+    grades = { "EXCEEDS", "MEETS", "NEEDS WORK", "SEE ME" },
+}
+
+-- The scoreboard: after Today's Shift, and in the main menu
+Strings.today = {
+    title = "TODAY'S SHIFT",
+    back = "B: back",
+    yours = "YOUR SCORE",
+    unplayed = "-",
+    best = "YOUR BEST EVER",
+    next = "NEXT SHIFT IN",
+    wait = "%dh %dm",
+    loading = "Getting scores...",
+    offline = "No online scores",
+    empty = "No scores yet",
+}
+
+-- After choosing "reset scores"
+Strings.reset = {
+    title = "SHRED ALL YOUR SCORES?",
+    page = { "ALL YOUR", "BEST", "SCORES" }, -- 3 short lines
+    keep = "B: keep them",
+    erase = "Hold A: shred them",
+    gone = "What scores?",
 }
 
 -- Shown under the clock before each event, by hour. About 34 letters.

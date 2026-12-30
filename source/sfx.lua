@@ -30,6 +30,9 @@ Sounds = {
     dayGood = { volume = 0.5, wave = "triangle", notes = FANFARE },   -- 5:00, with a medal
     dayBad = { volume = 0.5, wave = "triangle", notes = SAD },        -- 5:00, with the mug
 
+    resetGrind = { volume = 0.15, wave = "noise", pitch = 420, length = 0.05 }, -- shredding your scores
+    resetDone = { volume = 0.5, wave = "square", notes = { { 0, 220, .1 }, { .12, 147, .1 }, { .24, 82, .3 } } },
+
     -- Elevator
     runStart = { volume = 0.2, wave = "square", pitch = 660, length = 0.06 },
     footstep = { volume = 0.12, wave = "noise", pitch = 300, length = 0.02 },

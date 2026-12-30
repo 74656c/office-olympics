@@ -1,12 +1,12 @@
-"""Plays whole random shifts and checks the flow."""
+"""Plays Today's Shift on several days and checks the flow."""
 from playdate_stub import PD, OUT
 from PIL import Image
 import collections, balance_chair, balance_vending, balance_ball, balance_stamp, balance_shredder, balance_soup, balance_home, balance_printer, sys
 HOW_MANY=int(sys.argv[1]) if len(sys.argv)>1 else 6   # shifts to play; run a few copies at once to go quicker
-p=PD(); p.ms+=7919*int(sys.argv[2]) if len(sys.argv)>2 else 0; L=p.L; g=p.g
+p=PD(); p.day=37*int(sys.argv[2]) if len(sys.argv)>2 else 0; L=p.L; g=p.g
 L.execute('local go=Game.go; function Game.go(s) CUR=s go(s) end Game.title()')
 for c in ('Elevator','HatTrick','Coffee','Pour','Microwave','Plane','Chair','Pencil','Cooler','Vending','PaperBall','StampDuty','Shredder','Soup','HomeTime','PrinterError'): L.execute(f'REAL_{c}={c}.draw; {c}.draw=function(s) if not FAST then REAL_{c}(s) end end')
-kinds=['Elevator','HatTrick','Coffee','Pour','Microwave','Plane','Chair','Pencil','Cooler','Vending','PaperBall','StampDuty','Shredder','Soup','HomeTime','PrinterError','ClockScene','IntroScene','ScoreScene','ResultsScene','TitleScene']
+kinds=['Elevator','HatTrick','Coffee','Pour','Microwave','Plane','Chair','Pencil','Cooler','Vending','PaperBall','StampDuty','Shredder','Soup','HomeTime','PrinterError','ClockScene','IntroScene','ScoreScene','ResultsScene','TodayScene','TitleScene']
 kind=lambda:next(k for k in kinds if L.eval(f'getmetatable(CUR)=={k}'))
 shots=[];seen=set();first=collections.Counter();n=0
 L.globals().FAST=True
@@ -20,7 +20,7 @@ clerk=balance_stamp.Clerk(p)
 shooter=balance_ball.Shooter(p,spot=60)
 driver=balance_chair.Driver(p,lag=.2,wobble=4)
 def act(k,e):
-    if k=='TitleScene' or k=='ScoreScene' and e.t>1 or k=='ResultsScene' and e.t>1: return dict(btn=('a',))
+    if k=='TitleScene' or k=='ScoreScene' and e.t>1 or k in ('ResultsScene','TodayScene') and e.t>1: return dict(btn=('a',))
     if k=='IntroScene' and e.t>.4: return dict(btn=('a',))
     if k=='Elevator' and e.state=='running':
         nxt=[s for s in e.signs.values() if s>e.x]
@@ -66,8 +66,8 @@ while shifts<HOW_MANY:
     if key and key not in seen: L.globals().FAST=False; 
     p.step(**act(k,e)) if not(key and key not in seen) else p.step()
     if key and key not in seen: seen.add(key); shots.append(p.shot().copy()); L.globals().FAST=True
-    if k=='ResultsScene' and kind()=='TitleScene':
-        shifts+=1; print([x for x in path if x in kinds[:16]],g.Game.total(),'of',1000*len(g.Game.day),'by frame',n); first[path[2] if 0 else [x for x in path if x in kinds[:16]][0]]+=1; path=[]
+    if k=='TodayScene' and kind()=='TitleScene':
+        shifts+=1; p.day+=1; print([x for x in path if x in kinds[:16]],g.Game.total(),'of',1000*len(g.Game.day),'by frame',n); first[path[2] if 0 else [x for x in path if x in kinds[:16]][0]]+=1; path=[]
 print(first)
 L.globals().FAST=False
 p.run(.1); p.step(btn=('u',)); p.step(btn=('a',)); [p.step(btn=('d',)) for _ in range(3)]; p.step(); shots.append(p.shot().copy())

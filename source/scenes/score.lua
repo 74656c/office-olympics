@@ -24,9 +24,9 @@ function ScoreScene:update(dt)
     if self.t < 0.3 then return end
     if playdate.buttonJustPressed(playdate.kButtonA) then
         Sfx.hush()
-        if Game.mode == "practice" then Game.retry() else Game.nextEvent() end
-    elseif Game.mode == "practice" and playdate.buttonJustPressed(playdate.kButtonB) then
-        Game.title()
+        if Game.mode ~= "daily" then Game.retry() else Game.nextEvent() end
+    elseif Game.mode ~= "daily" and playdate.buttonJustPressed(playdate.kButtonB) then
+        Game.arcade(Game.day[1].class)
     end
 end
 
@@ -41,7 +41,7 @@ function ScoreScene:draw()
     if self.record then text(Fonts.small, Strings.score.record, X + W - 14, y + 35, "right") end
     if self.stamped then stamp(Strings.score.grades[self.grade], X + W // 2, y + 85) end
     gfx.setColor(gfx.kColorBlack)
-    if Game.mode == "practice" then
+    if Game.mode ~= "daily" then
         text(Fonts.small, Strings.score.menu, X + 14, y + 122)
         text(Fonts.small, Strings.score.again, X + W - 14, y + 122, "right")
     else

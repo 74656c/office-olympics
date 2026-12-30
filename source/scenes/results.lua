@@ -9,14 +9,15 @@ ResultsScene.__index = ResultsScene
 function ResultsScene.new()
     local self = setmetatable({ t = 0, total = Game.total(), max = 1000 * #Game.day }, ResultsScene)
     self.medal = Game.grade(self.total / self.max)
-    self.record = Save.shift(Game.mode, self.total)
+    self.record = Save.finishShift(self.total)
+    Online.refresh() -- posts it, and has the list ready for the next screen
     if self.medal < 4 then Sfx.play("dayGood") else Sfx.play("dayBad") end
     return self
 end
 
 function ResultsScene:update(dt)
     self.t = self.t + dt
-    if self.t > 0.5 and playdate.buttonJustPressed(playdate.kButtonA) then Game.title() end
+    if self.t > 0.5 and playdate.buttonJustPressed(playdate.kButtonA) then Game.go(TodayScene.new()) end
 end
 
 function ResultsScene:draw()

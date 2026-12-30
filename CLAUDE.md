@@ -10,6 +10,19 @@ This file was written on 27 Dec 2026, at version 13, as a handoff from a chat
 with Claude. **If it disagrees with the code, trust the code**: Tel may have
 edited text, sounds or tuning since. `README.md` covers the file layout.
 
+## The goal is Playdate's Catalog
+Panic doesn't accept generative AI for art, audio, music, text or dialog (since April
+2026). AI help with code is allowed, but the game's page will say so.
+https://help.play.date/catalog-developer/ai-disclosure/
+- **Tel is redoing the text and images.** So don't write jokes or draw art for them. If a
+  feature needs either, use a plain placeholder and say so.
+- Everything in `source/images`, `strings.lua` and the tunes in `sfx.lua` was made with
+  Claude, so it all needs replacing, sounds included. So do the fonts' glyph sheets need a
+  check: the fonts themselves are open source.
+- Scoreboards only work once the game is in Catalog. Then: make a daily board with the ID
+  `today`, highest first (Panic has to switch on daily boards), set a short `bundleID`,
+  and test with a build copied over USB.
+
 ## Working with Tel
 - Experienced web and mobile developer, new to the Playdate. Has a real one.
 - Likes to play a build, react, then adjust. Small steps, then test.
@@ -70,10 +83,15 @@ README has the steps for adding an event.
 - 9:00 is always Hat Trick and 5:00 is always Home Time, where the coat rack throws it all
   back. The hours between have two events each, picked at random, never the same `style` twice running
   where avoidable. That is why each event has a `style` in `schedule.lua`.
-- **Random Shift** is new every time; **Today's Shift** is seeded by the date
-  and the same for everyone. So use the `rng` passed to `new(rng)` for anything
-  affecting difficulty, and `math.random` only for decoration. Today's Shift has
-  unlimited tries; one try a day was floated, not decided.
+- The menu has **Today's Shift** (the whole day), **Arcade** (any one event, over and
+  over) and **Scoreboard** (today's online scores). The first two share one best score for each event. Tel dropped Random Shift, and Practice,
+  which was only Arcade without the score. "Reset scores" is in the Playdate's system menu,
+  which has room for one more item. 
+- **Today's Shift is one go a day.** Quit between events and you carry on where you were;
+  quit during one and it scores 0. It's seeded by the date (GMT, like Panic's daily
+  boards) and the same for everyone, so use the `rng` passed to `new(rng)` for anything
+  affecting difficulty, and `math.random` only for decoration. The Simulator's menu has
+  "replay today" for testing. A finished shift goes to the online board in `online.lua`.
 - Later rounds change the rules, not just the speed (flashing timer, narrow
   mug, sputtering pot), and a banner says so. A surprise with no explanation
   reads as a bug: that happened with the microwave's timer.
@@ -143,7 +161,7 @@ other, so add new ones to `playdate_stub.py` after checking the official docs.
     .venv/bin/python balance_coffee.py   # shaky-handed coffee players
 
 Also `balance_9am.py`, `balance_10am.py`, `balance_plane.py`,
-`balance_chair.py`, `balance_pencil.py`, `balance_hat.py`, `balance_cooler.py`, `balance_vending.py`, `balance_ball.py`, `balance_stamp.py`, `balance_shredder.py`, `balance_soup.py`, `balance_home.py`, `balance_printer.py`, `check_text.py` (do the how-to
+`balance_chair.py`, `balance_pencil.py`, `balance_hat.py`, `balance_cooler.py`, `balance_vending.py`, `balance_ball.py`, `balance_stamp.py`, `balance_shredder.py`, `balance_soup.py`, `balance_home.py`, `balance_printer.py`, `check_menu.py` (what each mode saves), `check_text.py` (do the how-to
 lines fit?) and `check_microwave.py`. When you add an event, teach `play_shifts.py` to play it.
 
 ## Waiting on Tel

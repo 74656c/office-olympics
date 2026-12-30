@@ -36,10 +36,12 @@ class PD:
             sampleplayer=strict("sampleplayer",{new=function(p) if not py.haswav(p) then return nil,"No such file" end
               return {setVolume=function(_,v) assert(v) end,play=function() py.filenote(p) end,stop=function() end,playAt=function(_,w) py.book(p,w) end} end})}),
           datastore=strict("ds",{read=function() return nil end,write=function(t) assert(type(t)=="table") end}),
-          getTime=function() return {year=2026,month=12,day=26} end,getCurrentTimeMilliseconds=function() return py.now() end,
+          isSimulator=true,getGMTTime=function() return {year=2026,month=1+py.day//28%12,day=1+py.day%28,hour=9,minute=30,second=0} end,
+          scoreboards=strict("scoreboards",{addScore=function(b,v,f) assert(math.type(v)=="integer" and v>0); py.board("add",b,v,f) end,getScores=function(b,f) py.board("get",b,0,f) end}),
+          getTime=function() return {year=2026,month=1+py.day//28%12,day=1+py.day%28} end,getCurrentTimeMilliseconds=function() return py.now() end,
           isCrankDocked=function() return py.isdocked() end,getCrankPosition=function() return py.crankpos()%360 end,getCrankChange=function() local c=py.takecrank() return c,c end,
           buttonJustPressed=function(b) return py.pressed(b) end,
-          getSystemMenu=function() return {addMenuItem=function(_,t,f) assert(#t>0 and f) end} end})
+          getSystemMenu=function() return {addMenuItem=function(_,t,f) assert(#t>0 and f); MENU=MENU or {}; MENU[t]=f end} end})
         ''')
         g['import']=s.imp
         s.imp('main')
@@ -53,6 +55,18 @@ class PD:
     def haswav(s,p): return os.path.exists(SRC+p+'.wav')
     def book(s,p,w): s.booked=getattr(s,"booked",[]); s.booked.append((s.ms/1000,w,p))
     def filenote(s,p): s.notes.append((s.ms,p))
+    online=None; waiting=(); posts=()   # online: None for a game that isn't in Catalog, or the list of (player, score) on the board
+    def board(s,what,name,value,f): s.waiting=(*s.waiting,(what,name,value,f))
+    def answer(s):
+        """The server replies to everything asked so far."""
+        w,s.waiting=s.waiting,()
+        assert len(w)<=1,'one call at a time'
+        for what,name,value,f in w:
+            if s.online is None: f(s.L.eval('{code="ERROR",message="Bad response from server."}'),None); continue
+            if what=='add': s.posts=(*s.posts,value); s.online.append(('you',value))
+            s.online.sort(key=lambda x:-x[1]); rows=''.join(f'{{rank={i+1},player="{n}",value={v}}},' for i,(n,v) in enumerate(s.online) if i<10 or n=='you')
+            f(s.L.eval('{code="OK"}'),s.L.eval('{lastUpdated=1,scores={'+rows+'}}') if what=='get' else None)
+    day=0 # moves on after each shift, so Today's Shift changes
     mic=0.0; hasmic=True; micon=False
     held=(); tilt=0.0; crankat=0.0
     def crankpos(s): return s.crankat

@@ -18,7 +18,7 @@ Before you share a build, set `author` and `bundleID` in `source/pdxinfo`.
 | `source/schedule.lua` | What can happen at each hour, and the random picker |
 | `source/game.lua` | Moves through the day; grade cutoffs |
 | `source/events/` | One file per event, with tuning numbers at the top |
-| `source/scenes/` | Title, clock, how-to card, result card, medal ceremony |
+| `source/scenes/` | Title, arcade list, clock, how-to card, result card, medal ceremony |
 | `source/images/` | All art, black and white PNGs. Repaint freely; keep names and sizes |
 | `art/make_art.py` | Redraws every image (needs Python and Pillow; overwrites hand edits) |
 
