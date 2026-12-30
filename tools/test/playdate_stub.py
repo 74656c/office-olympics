@@ -32,7 +32,7 @@ class PD:
         local syn={setADSR=function() end,playNote=function(_,p,v,l,w) assert(p and v and l); if w then py.book(p,w) else py.note(p) end end}
         playdate=strict("playdate",{graphics=gfx,kButtonA="a",kButtonB="b",kButtonUp="u",kButtonDown="d",kButtonLeft="l",kButtonRight="r",startAccelerometer=function() ACC=true end,stopAccelerometer=function() ACC=false end,readAccelerometer=function() if ACC then return py.gx(),1,0 end end,buttonIsPressed=function(b) return py.isheld(b) end,
           display=strict("display",{setRefreshRate=function() end}),
-          sound=strict("sound",{kWaveSquare=1,kWaveTriangle=2,kWaveNoise=3,getCurrentTime=function() return py.now()/1000 end,synth=strict("synth",{new=function() return syn end}),
+          sound=strict("sound",{kWaveSquare=1,kWaveTriangle=2,kWaveNoise=3,getCurrentTime=function() return py.now()/1000 end,micinput=strict("micinput",{requestAccess=function() end,startListening=function() py.micon=py.hasmic; if py.hasmic then return true,"device" end return false end,stopListening=function() py.micon=false end,getLevel=function() assert(py.micon,"not listening"); return py.mic end}),synth=strict("synth",{new=function() return syn end}),
             sampleplayer=strict("sampleplayer",{new=function(p) if not py.haswav(p) then return nil,"No such file" end
               return {setVolume=function(_,v) assert(v) end,play=function() py.filenote(p) end,stop=function() end,playAt=function(_,w) py.book(p,w) end} end})}),
           datastore=strict("ds",{read=function() return nil end,write=function(t) assert(type(t)=="table") end}),
@@ -53,6 +53,7 @@ class PD:
     def haswav(s,p): return os.path.exists(SRC+p+'.wav')
     def book(s,p,w): s.booked=getattr(s,"booked",[]); s.booked.append((s.ms/1000,w,p))
     def filenote(s,p): s.notes.append((s.ms,p))
+    mic=0.0; hasmic=True; micon=False
     held=(); tilt=0.0; crankat=0.0
     def crankpos(s): return s.crankat
     def gx(s): return s.tilt

@@ -30,10 +30,11 @@ function ResultsScene:draw()
     gfx.fillRect(0, 234, 214, 6)
     medals:getImage(self.medal):draw(122, round(-80 + 150 * clamp(self.t / 0.4, 0, 1)))
 
-    -- Timesheet: eight rows fit, enough for a full day
+    -- Timesheet: the rows squeeze up to fit a full day of nine
     panel(214, 38, 178, 194)
+    local row = math.min(17, 138 // #Game.scores)
     for i, s in ipairs(Game.scores) do
-        local y = 44 + (i - 1) * 17
+        local y = 42 + (i - 1) * row
         text(Fonts.small, s.name, 222, y)
         text(Fonts.small, s.score, 384, y, "right")
     end

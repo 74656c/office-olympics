@@ -119,6 +119,28 @@ Sounds = {
     beatPhone2 = { volume = 0.2, wave = "triangle", pitch = 932, length = 0.1 },
     beatPhone3 = { volume = 0.2, wave = "triangle", pitch = 698, length = 0.1 },
 
+    -- Home Time
+    homeStep = { volume = 0.1, wave = "noise", pitch = 300, length = 0.02 },
+    homeRattle = { volume = 0.2, wave = "noise", notes = { { 0, 1800, .03 }, { .08, 1800, .03 }, { .16, 1800, .03 }, { .24, 1800, .03 } } },
+    homeFling = { volume = 0.35, wave = "triangle", notes = { { 0, 400, .06 }, { .06, 700, .06 }, { .12, 1100, .1 } } },
+    homePop = { volume = 0.4, wave = "noise", pitch = 900, length = 0.08 },    -- the umbrella opens
+    homeSnap = { volume = 0.5, wave = "square", pitch = 240, length = 0.05 },  -- and shuts
+    homeCatch = { volume = 0.5, wave = "triangle", pitch = 1047, length = 0.2 },
+    homePerfect = { volume = 0.6, wave = "triangle", notes = { { 0, 1047, .1 }, { .12, 1568, .4 } } },
+    homeFloor = { volume = 0.4, wave = "noise", pitch = 150, length = 0.12 },
+    homeStick = { volume = 0.4, wave = "square", notes = { { 0, 180, .05 }, { .08, 150, .05 }, { .16, 130, .1 } } },
+    homeDone = { volume = 0.5, wave = "triangle", notes = FANFARE },
+    homeDoneBadly = { volume = 0.5, wave = "triangle", notes = SAD },
+
+    -- Hot Soup
+    soupScoop = { volume = 0.15, wave = "triangle", pitch = 330, length = 0.05 },
+    soupSlurp = { volume = 0.35, wave = "noise", pitch = 900, length = 0.2 },
+    soupHot = { volume = 0.35, wave = "square", pitch = 294, length = 0.1 },
+    soupBurn = { volume = 0.5, wave = "square", notes = { { 0, 784, .08 }, { .1, 880, .08 }, { .2, 784, .2 } } },
+    soupSplat = { volume = 0.5, wave = "noise", pitch = 300, length = 0.2 },
+    soupDone = { volume = 0.5, wave = "triangle", notes = FANFARE },
+    soupDoneBadly = { volume = 0.5, wave = "triangle", notes = SAD },
+
     -- Shred of Evidence
     shredGrind = { volume = 0.12, wave = "noise", pitch = 420, length = 0.04 },
     shredPage = { volume = 0.2, wave = "triangle", pitch = 880, length = 0.05 },

@@ -14,7 +14,8 @@ function Game.go(newScene)
 end
 
 function Game.title()
-    playdate.stopAccelerometer() -- in case Coffee Carry was quit halfway
+    playdate.stopAccelerometer() -- in case Coffee Carry or Home Time was quit halfway
+    Soup.stopListening() -- or Hot Soup
     Sfx.hush()
     Game.go(TitleScene.new())
 end
@@ -37,8 +38,8 @@ function Game.nextEvent()
         if entry then Game.go(IntroScene.new(entry)) else Game.title() end
     elseif entry then
         Game.go(ClockScene.new(from, entry.hour, function() Game.go(IntroScene.new(entry)) end))
-    else
-        Game.go(ClockScene.new(from, 5, function() Game.go(ResultsScene.new()) end))
+    else -- the last event is at 5:00 already
+        Game.go(ResultsScene.new())
     end
 end
 

@@ -165,6 +165,26 @@ Strings.microwave = {
     notice = { "YOUR MOTHER", "DOES NOT", "WORK HERE" },
 }
 
+Strings.soup = {
+    name = "HOT SOUP",
+    help = { "Blow on your Playdate", "(or hold B) to cool it.", "Too hard and it splats!", "No steam? A to eat." },
+    reason = "Blow on your soup to cool it down.", -- when the Playdate asks to use the microphone
+    ready = "SHHH... LISTENING",
+    noMic = "NO MIC: HOLD B TO BLOW",
+    test = "GIVE IT A TEST BLOW",
+    courses = { "FIRST: TOMATO", "NOODLES! BLOW GENTLY", "CHILI! KEEP BLOWING" },
+    tooHard = "TOO HARD!",
+    empty = "THEY'RE WEARING IT.",
+    burned = { "HOT HOT HOT!", "MY TONGUE!", "AAAAGH!" },
+    hot = "OOF. BIT HOT.",
+    perfect = "MMM!",
+    count = "%d",
+    timer = "%.1f",
+    done = "SOUP'S UP!  +%d",
+    doneBadly = "LUNCH IS OVER.  +%d",
+    note = "Spoonfuls: %d",
+}
+
 Strings.pencil = {
     name = "PENCILS",
     help = { "Sharpen all you can!", "Too fast snaps the tip.", "Fine tips snap easily,", "so ease off at the end." },
@@ -269,6 +289,22 @@ Strings.vending = {
     timeUp = "SNACK TIME!  +%d",
     tipped = "TIMBER! HALF POINTS.  +%d",
     note = "Snacks: %d",
+}
+
+Strings.home = {
+    name = "HOME TIME",
+    help = { "The rack throws your", "things back! Tilt to run", "and catch them. You get", "one chance at each." },
+    ready = "TILT TO RUN!",
+    -- One for each: hat, coat, umbrella
+    next = { "YOUR HAT...", "YOUR COAT...", "YOUR UMBRELLA..." },
+    perfect = { "PERFECT FIT!  +%d", "BOTH SLEEVES!  +%d", "EN GARDE!  +%d" },
+    caught = { "HAT'S ON!  +%d", "COAT'S ON!  +%d", "GOT IT!  +%d" },
+    missed = { "HAT HAIR IT IS.", "IT'S ONLY MINUS TWO.", "HOPE IT DOESN'T RAIN." },
+    under = "WHO TURNED OUT THE LIGHTS?",
+    -- On your way out, wearing none, one, two or all three
+    outfits = { "SEE YOU TOMORROW. BRRR.  +%d", "CLOSE ENOUGH.  +%d", "LOOKING SHARP!  +%d", "DRESSED FOR SUCCESS!  +%d" },
+    note = "Caught %d of 3",
+    noteAll = "Fully dressed!",
 }
 
 Strings.chair = {

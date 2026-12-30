@@ -390,9 +390,10 @@ def shrunk(im, w, h):
     return out
 
 
-def runner(pose, z=4):
-    """Side view with a briefcase. Drawn big, optionally turned, then shrunk."""
-    a = Art(90 * z, 90 * z, s=z, ox=10 * z, oy=6 * z)
+def runner(pose, z=4, top=0, hat=False, coat=False, umbrella=False):
+    """Side view with a briefcase. Drawn big, optionally turned, then shrunk.
+    top: extra room above the head."""
+    a = Art(90 * z, (90 + top) * z, s=z, ox=10 * z, oy=(6 + top) * z)
     legs = {
         'run1': [[(33, 54), (22, 63), (10, 60)], [(35, 54), (46, 60), (50, 76)]],
         'run2': [[(33, 54), (28, 66), (15, 72)], [(35, 54), (43, 64), (38, 78)]],
@@ -416,23 +417,37 @@ def runner(pose, z=4):
         x, y = leg[-1]
         a.line([(x, y + 1), (x + 8, y + 1)], 6)
     hx, hy = far[-1]                                      # briefcase in the far hand
-    a.limb(far, 8)
+    a.limb(far, 8, K if coat else W)
     a.rect((hx - 11, hy + 2, hx + 11, hy + 17), W, 2, r=2, shade=10); a.arc((hx - 4, hy - 3, hx + 4, hy + 6), 180, 360, 2)
     a.poly([(28, 32), (42, 32), (44, 56), (26, 56)], W, 2)
     if base == 'stand':
         a.poly([(39, 34), (43, 36), (46, 50), (41, 50)], K, 0)
     else:                                                 # tie streams over the shoulder
         a.line([(38, 34), (24, 33), (10, 28)], 5)
+    if coat:
+        back = 6 if base == 'stand' else 14               # the tails fly out behind
+        a.poly([(26, 31), (43, 31), (48, 66), (26 - back, 66)], K, 2); a.line([(40, 36), (42, 64)], 2, W)
+        for y in (42, 51, 60):
+            a.dot(36, y, 1.6, W)
     a.rect((24, 6, 47, 32), W, 2, r=9)
     a.poly([(23, 20), (24, 8), (34, 2), (46, 6), (47, 13), (33, 13), (30, 22)], K, 0)
     a.dot(42, 19, 5, W, 2); a.dot(43, 19, 1.5)
     a.line([(37, 19), (30, 18)], 2)
     a.oval((40, 25, 46, 30), K, 0) if base == 'jump' else a.line([(41, 27), (46, 27)], 2)
-    a.limb(near, 8); a.dot(*near[-1], 4, W, 2)
+    if hat:
+        a.poly([(24, 7), (25, -8), (31, -10), (35, -7), (39, -10), (45, -8), (47, 7)], W, 2.5)
+        a.rect((24, 1, 47, 6), K, 0); a.oval((13, 4, 58, 12), W, 2.5)
+    if umbrella:
+        x, y = near[-1]
+        a.line([(x - 3, y - 12), (x + 9, y + 30)], 2.5); a.poly([(x - 2, y + 2), (x + 5, y), (x + 8, y + 25)], K, 2)
+        a.arc((x - 13, y - 17, x - 2, y - 7), 180, 360, 3)
+    if coat:
+        a.line(near, 11, W)
+    a.limb(near, 8, K if coat else W); a.dot(*near[-1], 4, W, 2)
     im = a.im
     if pose in ('dive', 'trip'):
         im = im.rotate(-62 if pose == 'dive' else -98, Image.NEAREST, center=(45 * z, 48 * z))
-    return halo(shrunk(im, 90, 90))
+    return halo(shrunk(im, 90, 90 + top))
 
 
 def person(b, kind):
@@ -1153,7 +1168,88 @@ def shredder():
     sheet(fr, 'keepsake')
 
 
+# ------------------------------------------------------------ hot soup
+def soup():
+    fr = []
+    for pose in ('idle', 'tense', 'cheer', 'shock', 'idle'):
+        a = Art(110, 140); hero(a, pose, with_arms=False)
+        if len(fr) == 4:                                  # cheeks full of air
+            a.rect((46, 57, 64, 69), W, 0)
+            a.dot(39, 63, 8, W, 3); a.dot(71, 63, 8, W, 3); a.rect((41, 58, 69, 68), W, 0); a.dot(55, 64, 4, K)
+        fr.append(halo(a))
+    sheet(fr, 'soup-hero')
+    fr = []
+    for mood in range(4):                                 # smiling, unimpressed, napkin, fed up
+        a = Art(100, 190); b = a.at(50, -36, 1.9); person(b, 0)
+        if mood:
+            b.rect((-8, 54, 8, 62), W, 0); b.line([(-4, 59), (4, 59)], 2)
+            b.line([(-10, 45), (-3, 45)], 2); b.line([(3, 45), (10, 45)], 2)
+        if mood == 2:
+            b.poly([(-13, 55), (13, 55), (17, 76), (9, 73), (3, 78), (-5, 73), (-15, 77)], W, 2)
+            b.limb([(20, 92), (23, 80), (14, 66)], 9)
+        if mood == 3:
+            b.line([(-10, 43), (-3, 46)], 2); b.line([(3, 46), (10, 43)], 2)
+        fr.append(halo(a))
+    sheet(fr, 'soup-coworker')
+    u = Art(76, 116)                                      # umbrella, used as a shield
+    u.d.pieslice((4, 4, 100, 112), 90, 270, fill=W, outline=K, width=3)
+    for y in (4, 40, 76):
+        u.d.pieslice((42, y, 62, y + 36), 90, 270, fill=T, outline=K, width=2)
+    u.line([(4, 58), (74, 58)], 3)
+    halo(u); u.save('soup-umbrella')
+    p = Art(140, 60)                                      # spoon: soup sits at (48, 4)
+    p.line([(84, 10), (132, 50)], 11); p.line([(84, 10), (132, 50)], 5, W)
+    p.d.pieslice((4, -16, 92, 26), 0, 180, fill=W, outline=K, width=3)
+    p.arc((14, -10, 60, 20), 100, 160, 2)
+    halo(p); p.save('soup-spoon')
+    o = Art(128, 52)                                      # bowl
+    o.d.pieslice((6, -32, 122, 46), 0, 180, fill=W, outline=K, width=3)
+    o.rect((2, 2, 126, 13), W, 3, r=4); o.rect((42, 42, 86, 50), W, 3)
+    o.rect((26, 22, 102, 27), K, 0)
+    halo(o); o.save('soup-bowl')
+    r = Art(400, 240, W)                                  # lunch room
+    r.line([(0, 150), (400, 150)], 2)
+    for x in range(0, 400, 25):
+        r.line([(x, 150), (x, 192)], 1)
+    r.dot(148, 66, 14, W, 3); r.line([(148, 66), (148, 57)], 2); r.line([(148, 66), (148, 60)], 3)   # noon
+    r.rect((0, 192, 400, 240), W, 0, shade=2); r.rect((0, 192, 400, 196), K, 0)
+    r.save('soup-room')
+    a = Art(132, 132)                                     # pictogram: a steaming bowl
+    a.dot(66, 66, 65, K)
+    for x in (46, 66, 86):
+        a.line([(x, 28), (x + 6, 36), (x - 2, 46), (x + 4, 56)], 5, W)
+    a.poly([(24, 66), (108, 66), (100, 88), (84, 102), (48, 102), (32, 88)], W, 0)
+    a.rect((48, 102, 84, 108), W, 0)
+    a.save('badge-soup')
+
+
+# ------------------------------------------------------------ home time
+def home_time():
+    a = Art(132, 132)                                     # pictogram: arms up under a falling hat
+    a.dot(66, 66, 65, K)
+    a.poly([(48, 32), (50, 16), (58, 13), (66, 17), (74, 13), (82, 16), (84, 32)], W, 0); a.oval((36, 28, 96, 39), W, 0)
+    a.dot(66, 64, 10, W); a.line([(66, 80), (66, 94)], 15, W)
+    a.line([(58, 80), (42, 68), (36, 50)], 7, W); a.line([(74, 80), (90, 68), (96, 50)], 7, W)
+    a.line([(62, 98), (50, 108), (46, 120)], 8, W); a.line([(70, 98), (82, 108), (86, 120)], 8, W)
+    a.save('badge-home')
+    sheet([runner(p, top=20, hat=k & 1, coat=k & 2, umbrella=k & 4) for k in range(8)
+           for p in ('run1', 'run2', 'run3', 'run4', 'stand', 'jump')], 'home-runner')
+    h = Art(0, 0, img=Image.open(os.path.join(SRC, 'images', 'hat-hall.png')).convert('RGBA'))   # this morning's hallway, by night
+    h.rect((112, 62, 204, 126), K, 0)
+    h.dot(184, 82, 9, W); h.dot(180, 79, 8, K)
+    for x, y in ((122, 72), (140, 80), (152, 68), (168, 74)):
+        h.dot(x, y, 1, W)
+    for x, y, w in ((114, 102, 14), (130, 92, 12), (144, 108, 12), (162, 106, 14), (178, 112, 10), (190, 100, 12)):
+        h.rect((x, y, x + w, 124), K, 0); h.line([(x, y), (x + w, y)], 1, W); h.line([(x + w, y), (x + w, 124)], 1, W); h.line([(x, y), (x, 124)], 1, W)
+        for wy in range(y + 5, 120, 7):
+            h.rect((x + 4, wy, x + 6, wy + 2), W, 0)
+    h.line([(158, 62), (158, 126)], 3, W); h.d.rectangle((112, 62, 204, 126), outline=K, width=3)
+    h.save('home-hall')
+
+
 if __name__ == '__main__':
+    home_time()
+    soup()
     shredder()
     stamp_duty()
     paper_ball()

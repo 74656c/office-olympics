@@ -1,8 +1,8 @@
 # 9 to 5 Games
 
 A Playdate game in Lua: a Track & Field style decathlon of mundane office
-events. One shift runs 9am to 5pm, one event per hour, about five minutes in
-all. The joke is treating office chores with total Olympic seriousness.
+events. One shift runs 9am to 5pm, one event per hour, nine in all, roughly six
+to seven minutes. The joke is treating office chores with total Olympic seriousness.
 
 "9 to 5 Games" is a working title. Avoid "Olympics" in the name (trademark).
 
@@ -36,25 +36,26 @@ Data Disk, then
 Always run the real `pdc` after a change. Until now the code was only tested
 against a homemade stub, because the SDK wasn't available in that chat.
 
-## Status: 13 of 16 events built
+## Status: 15 events built
 | Hour | Built | Still to build |
 |---|---|---|
-| 9 | Elevator Dash (`elevator`), Hat Trick (`hat`) | |
+| 9 | Hat Trick (`hat`), every day | |
 | 10 | Coffee Carry (`coffee`), Perfect Pour (`pour`) | |
-| 11 | Water Cooler (`cooler`) | `bingo` |
-| 12 | Microwave (`microwave`) | `fridge` |
+| 11 | Water Cooler (`cooler`) | one more (Toner Shake?) |
+| 12 | Microwave (`microwave`), Hot Soup (`soup`) | |
 | 1 | Pencil Sharpening (`pencil`), Stamp Duty (`stamp`) | |
 | 2 | Paper Plane (`plane`), Paper Ball (`ball`) | |
 | 3 | Vending Machine (`vending`), Shred of Evidence (`shredder`) | |
-| 4 | Chair Sprint (`chair`) | `boss` |
+| 4 | Chair Sprint (`chair`), Elevator Dash (`elevator`) | |
+| 5 | Home Time (`home`), every day | |
 
 Hours with nothing built are skipped, and the clock spins past them. The
 README has the steps for adding an event.
 
 ### Ideas for the rest (loose, not agreed in detail)
-- **bingo** Buzzword Bingo (timing): press A when your word is said.
-- **fridge** 12pm needs a new idea (see Fridge Heist under "don't bring back").
-- **boss** Dodge the Boss (D-pad): sneak out past the cubicles.
+- **11am** Toner Shake: shake the Playdate in a steady rhythm to squeeze a few more copies
+  out of the cartridge. Too wild and it bursts.
+- Tel likes the physical ones best (tilting, blowing), and six events already use the crank.
 
 `images/coworker` (a friendly one and the boss, waist up) is unused for now.
 
@@ -68,7 +69,8 @@ README has the steps for adding an event.
 - Never need A or B while cranking: they're all on the right-hand side. Pair the
   crank with the D-pad instead, which is under the left thumb.
 - 20 to 40 seconds per event. Scores are always 0 to 1000, so days compare.
-- Two events per hour, picked at random, never the same `style` twice running
+- 9:00 is always Hat Trick and 5:00 is always Home Time, where the coat rack throws it all
+  back. The hours between have up to two events, picked at random, never the same `style` twice running
   where avoidable. That is why each event has a `style` in `schedule.lua`.
 - **Random Shift** is new every time; **Today's Shift** is seeded by the date
   and the same for everyone. So use the `rng` passed to `new(rng)` for anything
@@ -93,6 +95,9 @@ README has the steps for adding an event.
   right and the mechanic was off. Now it's only the crank, forwards and backwards.
 - Fridge Heist (sneak to the fridge, freeze when a coworker looks up): Tel tried a
   prototype and the concept didn't work. Dropped for now, and never committed.
+- Buzzword Bingo: Tel doesn't want it.
+- Home Time as a 30-second stream of hats, coats and bowling balls: it should be one hat,
+  one coat, one umbrella, one chance at each, and you wear what you catch.
 - Badge Swipe, in any form (needle gauge, secret speeds, a coworker giving orders):
   swiping a card isn't a turning motion, and it was fiddly. It's in git history.
 
@@ -111,6 +116,9 @@ README has the steps for adding an event.
   updates before it draws.
 - **Rhythm:** time it from `playdate.sound.getCurrentTime()`, and book the music
   with `Sfx.playAt`. A synth holds one waiting note, so each sound has its own.
+- **Microphone:** `getLevel()` also hears the game's own speaker, so ignore it briefly after
+  a sound. Measure the room's noise first, and always offer a button instead. Stop listening
+  when the event ends or is quit.
 - **Numbers are 32-bit** on the Playdate, floats and integers. `Rng` keeps its
   values small for that reason.
 
@@ -137,10 +145,15 @@ other, so add new ones to `playdate_stub.py` after checking the official docs.
     .venv/bin/python balance_coffee.py   # shaky-handed coffee players
 
 Also `balance_9am.py`, `balance_10am.py`, `balance_plane.py`,
-`balance_chair.py`, `balance_pencil.py`, `balance_hat.py`, `balance_cooler.py`, `balance_vending.py`, `balance_ball.py`, `balance_stamp.py`, `balance_shredder.py`, `check_text.py` (do the how-to
+`balance_chair.py`, `balance_pencil.py`, `balance_hat.py`, `balance_cooler.py`, `balance_vending.py`, `balance_ball.py`, `balance_stamp.py`, `balance_shredder.py`, `balance_soup.py`, `balance_home.py`, `check_text.py` (do the how-to
 lines fit?) and `check_microwave.py`. When you add an event, teach `play_shifts.py` to play it.
 
 ## Waiting on Tel
+- Home Time: the running by tilt is ok, but the three single catches are new. Is each one
+  fair, and is there time to reach the coat?
+- Hot Soup: Tel loved the blowing in the rough version, with the limit (`tooHard`) at 0.30.
+  Since then a test blow sets it at the first round after the game starts. Does that still
+  feel right, and do the noodles and chili play fair?
 - Coffee Carry after the tilt rebuild and the startle noises (phone, door,
   sneeze, printer, fax, elevator): does it feel good on the real Playdate?
 - Paper Plane and Perfect Pour on a real crank: no feedback yet.

@@ -15,7 +15,7 @@ Before you share a build, set `author` and `bundleID` in `source/pdxinfo`.
 | `source/strings.lua` | Every word on screen: names, banners, jokes, grades |
 | `source/sfx.lua` | Every sound, one line each: generated, or a file from `source/sounds` |
 | `tools/add-sound.sh` | Converts a downloaded sound for the Playdate |
-| `source/schedule.lua` | The 8 time slots, all 16 planned events, the random picker |
+| `source/schedule.lua` | What can happen at each hour, and the random picker |
 | `source/game.lua` | Moves through the day; grade cutoffs |
 | `source/events/` | One file per event, with tuning numbers at the top |
 | `source/scenes/` | Title, clock, how-to card, result card, medal ceremony |
