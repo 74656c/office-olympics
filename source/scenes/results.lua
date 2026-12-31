@@ -9,7 +9,9 @@ ResultsScene.__index = ResultsScene
 function ResultsScene.new()
     local self = setmetatable({ t = 0, total = Game.total(), max = 1000 * #Game.day }, ResultsScene)
     self.medal = Game.grade(self.total / self.max)
-    self.record = Save.finishShift(self.total)
+    local events = {}
+    for i, entry in ipairs(Game.day) do events[i] = entry.class.id end
+    self.record = Save.finishShift(self.total, events)
     Online.refresh() -- posts it, and has the list ready for the next screen
     if self.medal < 4 then Sfx.play("dayGood") else Sfx.play("dayBad") end
     return self

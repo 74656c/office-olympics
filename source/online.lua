@@ -10,6 +10,9 @@ local function fetch()
     playdate.scoreboards.getScores(BOARD, function(status, result)
         if status.code == "OK" and result and result.scores then
             Online.state, Online.scores = "ready", result.scores
+            for _, s in ipairs(result.scores) do
+                if s.player == Save.player then Save.rank(s.rank) end
+            end
         else
             Online.state = "failed"
         end
@@ -27,9 +30,9 @@ function Online.refresh()
     Online.state = "loading"
     local shift = Save.shift()
     if shift and shift.total and shift.total > 0 and not shift.posted then
-        playdate.scoreboards.addScore(BOARD, shift.total, function(status)
+        playdate.scoreboards.addScore(BOARD, shift.total, function(status, result)
             -- Without Wi-Fi this is still OK: the Playdate sends it later
-            if status.code == "OK" then Save.posted(shift) end
+            if status.code == "OK" then Save.posted(shift, result) end
             fetch()
         end)
     else

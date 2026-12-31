@@ -65,7 +65,7 @@ class PD:
             if s.online is None: f(s.L.eval('{code="ERROR",message="Bad response from server."}'),None); continue
             if what=='add': s.posts=(*s.posts,value); s.online.append(('you',value))
             s.online.sort(key=lambda x:-x[1]); rows=''.join(f'{{rank={i+1},player="{n}",value={v}}},' for i,(n,v) in enumerate(s.online) if i<10 or n=='you')
-            f(s.L.eval('{code="OK"}'),s.L.eval('{lastUpdated=1,scores={'+rows+'}}') if what=='get' else None)
+            f(s.L.eval('{code="OK"}'),s.L.eval('{lastUpdated=1,scores={'+rows+'}}') if what=='get' else s.L.eval(f'{{rank={[n for n,_ in s.online].index("you")+1},player="you",value={value}}}'))
     day=0 # moves on after each shift, so Today's Shift changes
     mic=0.0; hasmic=True; micon=False
     held=(); tilt=0.0; crankat=0.0

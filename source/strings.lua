@@ -46,6 +46,12 @@ Strings.today = {
     loading = "Getting scores...",
     offline = "No online scores",
     empty = "No scores yet",
+    -- Your past shifts
+    older = "< older",
+    newer = "newer >",
+    date = "%d %s %d", -- day, month, year
+    months = { "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC" },
+    rank = "RANK %d",
 }
 
 -- After choosing "reset scores"
@@ -111,17 +117,17 @@ Strings.elevator = {
     note = "Best: %.2f s",
     noteMissed = "Took the stairs",
     -- Signs on the lobby wall
-    company = "SYNERGY",
-    companyLine2 = "SOLUTIONS INC.",
-    poster = "HUSTLE",
+    company = "BIG BIZNIZ",
+    companyLine2 = "CORP INC.",
+    poster = "GET BACK TO WORK",
 }
 
 Strings.hat = {
-    name = "HAT TRICK",
-    help = { "Crank to swing it.", "D-pad to let go.", "Swing fast, then time it.", "Hit the coat rack!" },
+    name = "GOOD MORNING",
+    help = { "Crank to swing the items.", "D-pad to let go.", "Swing fast, then time it.", "Hit the coat rack!" },
     ready = { "HAT: SWING, THEN D-PAD", "COAT: HEAVY! KEEP SWINGING", "UMBRELLA: INTO THE STAND" },
     hurry = "LET GO! %d",
-    perfect = { "PERFECT!  +%d", "OFFICE GOLD!  +%d" },
+    perfect = { "PERFECT!  +%d", "HAT TRICK!  +%d" },
     -- One list for each throw: hat, coat, umbrella. Add as many as you like.
     landed = {
         { "ON THE HOOK!  +%d", "HATS OFF!  +%d" },
@@ -131,7 +137,7 @@ Strings.hat = {
     missed = {
         { "SUITS THEM, ACTUALLY.", "WRONG HEAD." },
         { "WHO TURNED OUT THE LIGHTS?", "NOT A COAT RACK." },
-        { "AND IT'S GONE.", "GOODBYE, MARY POPPINS." },
+        { "AND IT'S GONE.", "GOODBYE.", "Ooops" },
     },
     short = { "NOT EVEN CLOSE.", "THE FLOOR IS FINE TOO." },
     tooLate = { "RIGHT ON YOUR FOOT.", "ARM GAVE OUT." },
@@ -142,7 +148,7 @@ Strings.hat = {
 
 Strings.coffee = {
     name = "COFFEE CARRY",
-    help = { "Hold A to walk.", "Tilt to level the coffee.", "Hear something? Let go", "of A before you jump!" },
+    help = { "Hold A to walk.", "Tilt the PlayDate to level", "the coffee.", "Beware loud noises!" },
     ready = "HOLD A TO WALK, TILT TO BALANCE",
     -- Things that make you jump: the warning, then the bang. About 8 letters.
     phone = { "bzz bzz", "RING!" },
@@ -160,7 +166,7 @@ Strings.coffee = {
 }
 
 Strings.pour = {
-    name = "PERFECT POUR",
+    name = "COFFEE FILL",
     help = { "Crank to tip the pot.", "Crank back to stop.", "Fill each mug right", "to the line!" },
     rounds = { "MUG 1: TO THE LINE", "MUG 2: IT GETS NARROW", "MUG 3: SPUTTERY POT" },
     perfect = "PERFECT!  +%d",
@@ -174,7 +180,7 @@ Strings.pour = {
 Strings.cooler = {
     name = "WATER COOLER",
     help = { "Bash B and A to lift.", "Faster throws it higher!", "Hold A to spin right,", "B left. Land neck down!" },
-    jugs = { "JUG 1: HALF EMPTY", "JUG 2: FULL! FASTER SPIN", "JUG 3: IT'S WET! IT SLIPS" },
+    jugs = { "JUG 1", "JUG 2", "JUG 3" },
     uneven = "USE BOTH ARMS! B AND A",
     hurry = "LIFT! %d",
     spin = "B: LEFT  A: RIGHT", -- while the first jug is in the air
@@ -194,13 +200,13 @@ Strings.cooler = {
 Strings.microwave = {
     name = "MICROWAVE",
     help = { "Press A to open it just", "before the beep. Closer", "to zero scores more.", "The timer may glitch!" },
-    rounds = { "BURRITO 1 OF 3", "BURRITO 2: LOOSE WIRE", "BURRITO 3: BLACKOUT!" },
+    rounds = { "BURRITO", "BURRITO 2: LOOSE WIRE", "BURRITO 3: BLACKOUT!" },
     opened = "%.2f LEFT  +%d", -- seconds, points
     beeped = "BEEP! EVERYONE HEARD.",
     note = "Best: %.2f s",
     noteFailed = "All beeped!",
     -- The notice on the wall: 3 lines of about 11 letters
-    notice = { "YOUR MOTHER", "DOES NOT", "WORK HERE" },
+    notice = { "DO NOT", "MICROWAVE", "FISH" },
 }
 
 Strings.soup = {
@@ -225,14 +231,14 @@ Strings.soup = {
 
 Strings.pencil = {
     name = "PENCILS",
-    help = { "Sharpen all you can!", "Too fast snaps the tip.", "Fine tips snap easily,", "so ease off at the end." },
+    help = { "Sharpen as many as you can!", "Too fast snaps the tip.", "Fine tips snap easily,", "so ease off at the end." },
     ready = "SHARPEN AS MANY AS YOU CAN!",
     fine = "GETTING FINE. EASE OFF...", -- first pencil only, from halfway
     -- Printed on the pencils, in turn. About 8 letters.
-    brands = { "No. 2", "HB" },
+    brands = { "No. 2", "HB" , "World's OK-est Pencil"},
     tooFast = "TOO FAST!",
     -- When the point snaps. Add as many as you like.
-    snaps = { "SNAP!", "SNAP! That was the good one." },
+    snaps = { "SNAP!" },
     timeUp = "TIME! %d SHARPENED.  +%d", -- pencils, points
     timeUpOne = "TIME! JUST THE %d.  +%d",
     timer = "%.1f",
@@ -240,7 +246,7 @@ Strings.pencil = {
 }
 
 Strings.stamp = {
-    name = "STAMP DUTY",
+    name = "STAMPING",
     help = { "Stamp each form on the", "beat, as it hits the box.", "It shows which button.", "DO NOT STAMP? Don't!" },
     sections = { "MONDAY, 9:00", "THE DEADLINE", "FRIDAY, 4:59!" },
     -- What the stamp says, for A, B, left and right. About 8 letters.
@@ -260,7 +266,7 @@ Strings.stamp = {
 
 Strings.plane = {
     name = "PAPER PLANE",
-    help = { "Flick crank to throw.", "Crank back: nose up.", "Forward: nose down.", "Ride vents. Don't stall!" },
+    help = { "Flick crank to throw.", "Crank back: nose up.", "Forward: nose down.", "Ride vents. Try not to stall!" },
     ready = "THROW %d: FLICK THE CRANK!",
     stall = "STALL!",
     distance = "%.1f m",
@@ -289,7 +295,7 @@ Strings.ball = {
 }
 
 Strings.shredder = {
-    name = "SHRED OF EVIDENCE",
+    name = "SHREDDING",
     help = { "Crank to shred junk.", "Spot a keeper, or your", "tie gets caught? Crank", "back before it's gone!" },
     ready = "SHRED THE JUNK!",
     junk = { "INVOICE", "MEMO", "TOP SECRET", "MEMO 2", "EXPENSES", "PLAN B", "MEMO 3", "MY POEMS" },
@@ -305,17 +311,17 @@ Strings.shredder = {
     sneaky = "LOOKALIKES! READ THEM!",
     tie = "YOUR TIE! CRANK BACK!",
     tieSafe = "PHEW.",
-    choked = { "GLURK!", "THAT WAS SILK!", "HRRRK!" },
+    choked = { "MY TIE!", "THAT WAS SILK!", "UT OHH!" },
     back = "<< BACK",
     timer = "%.1f",
-    done = "NO EVIDENCE!  +%d",
-    doneBadly = "THEY'LL FIND IT.  +%d",
+    done = "NICE SHREDDING!  +%d",
+    doneBadly = "TIME TO GET SOME SCISSORS.  +%d",
     note = "Saved: %d",
 }
 
 Strings.vending = {
     name = "SNACK SUMO",
-    help = { "D-pad: shove with the", "sway, as it stands up.", "Lean it for good snacks.", "Too far? Hold down!" },
+    help = { "D-pad: shove with the", "sway, as it stands up.", "Lean it for good snacks.", "Too far? Hold the down arrow!" },
     ready = "SHOVE IT! LEFT, RIGHT, LEFT...",
     brace = "HOLD DOWN!",
     bracing = "HNNNNGH!", -- while you do
@@ -342,22 +348,21 @@ Strings.printer = {
     -- order, so put the sensible ones first and the silly ones last.
     crank = {
         "PAPER JAM", "ROLLER STUCK", "FEED PAPER BY HAND", "PLEASE REWIND TO PAGE 1",
-        "WIND UP THE INTERN", "START THE ENGINE", "PRINTER WOULD LIKE A FAX", "CHURN THE BUTTER",
+        "START THE ENGINE",
     },
     shake = {
-        "TONER LOW", "TONER STUCK", "TONER ASLEEP", "SHAKE WELL BEFORE PRINTING",
-        "PAGE WON'T LET GO", "PRINTER HAS NODDED OFF", "INK HAS SEPARATED. SO SAD.", "ONE MARTINI, PLEASE",
+        "TONER LOW", "TONER STUCK", "SHAKE WELL BEFORE PRINTING",
+        "SHAKE IT", "SHAKEN, NOT STIRRED",
     },
     blow = {
-        "OVERHEATING", "DUST IN TRAY 2", "CRUMBS DETECTED", "ON FIRE. ONLY A BIT.",
-        "SOMETHING IN MY EYE", "IT'S MY BIRTHDAY. CANDLES!", "SOUP DETECTED", "PLAY ME A LITTLE TUNE",
+        "OVERHEATING", "DUST IN TRAY 2", "CRUMBS DETECTED",
     },
     press = {
         "PRESS OK TO CONTINUE", "ARE YOU SURE?", "ARE YOU REALLY SURE?", "PC LOAD LETTER",
-        "ACCEPT ALL COOKIES?", "AGREE TO 94 PAGES OF TERMS", "RATE THIS PRINTER 5 STARS", "SAY SORRY",
+        "ACCEPT ALL COOKIES?",
     },
     wrong = { "THAT'S NOT IT. JAMMED!", "NOW YOU'VE DONE IT.", "PLEASE DON'T DO THAT." },
-    slow = { "TOO SLOW. JAMMED!", "TIMED OUT.", "PRINTER GAVE UP ON YOU." },
+    slow = { "TOO SLOW!", "TIMED OUT.", "PRINTER GAVE UP ON YOU." },
     count = "%d",
     timer = "%.1f",
     finalPage = { "REMINDER:", "We are going", "paperless." },
@@ -368,7 +373,7 @@ Strings.printer = {
 Strings.home = {
     name = "HOME TIME",
     help = { "The rack throws your", "things back! Tilt to run", "and catch them. You get", "one chance at each." },
-    ready = "TILT TO RUN!",
+    ready = "TILT DEVICE TO RUN!",
     -- One for each: hat, coat, umbrella
     next = { "YOUR HAT...", "YOUR COAT...", "YOUR UMBRELLA..." },
     perfect = { "PERFECT FIT!  +%d", "BOTH SLEEVES!  +%d", "EN GARDE!  +%d" },

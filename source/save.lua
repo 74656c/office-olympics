@@ -8,11 +8,21 @@ Save.bestShift = Save.bestShift or 0
 
 local function store() playdate.datastore.write(Save, "scores") end
 
--- Every best score. The how-to cards you've read stay read, and today's shift
+-- Every shift you've finished, oldest first: { day, total, scores and events in
+-- order, rank if we know it }. It has its own file because it keeps growing,
+-- and it's only written once or twice a day
+History = playdate.datastore.read("history") or {}
+local KEEP <const> = 400 -- days
+
+local function storeHistory() playdate.datastore.write(History, "history") end
+
+-- Every best score, and your history. The how-to cards you've read stay read, and today's shift
 -- stays played: otherwise this would be a way to have another go
 function Save.reset()
     Save.events, Save.bestShift = {}, 0
     store()
+    History = {}
+    storeHistory()
 end
 
 -- The day changes at midnight GMT, like Panic's daily scoreboards
@@ -65,18 +75,35 @@ function Save.finishEvent(score)
     store()
 end
 
--- Returns true when it's your best shift ever
-function Save.finishShift(total)
+-- events is the id of each one. Returns true when it's your best shift ever
+function Save.finishShift(total, events)
     Save.today.total = total
+    local last = History[#History]
+    if last and last.day == Save.today.day then table.remove(History) end -- played again while testing
+    History[#History + 1] = { day = Save.today.day, total = total, scores = Save.today.scores, events = events }
+    if #History > KEEP then table.remove(History, 1) end
+    storeHistory()
     local record = total > Save.bestShift
     if record then Save.bestShift = total end
     store()
     return record
 end
 
-function Save.posted(shift)
+-- result is what the scoreboard sent back. There's no rank if it was offline
+function Save.posted(shift, result)
     shift.posted = true
+    if result and result.player then Save.player = result.player end
     store()
+    if result and result.rank then Save.rank(result.rank) end
+end
+
+-- Your place today, as of now
+function Save.rank(rank)
+    local last = History[#History]
+    if last and last.day == Save.date() and last.rank ~= rank then
+        last.rank = rank
+        storeHistory()
+    end
 end
 
 -- For testing in the Simulator

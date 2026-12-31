@@ -45,7 +45,13 @@ p.run(.5); press('b'); assert at('TitleScene'); snap(); press('a'); assert at('T
 p.answer(); p.answer(); p.online=[(f'player{i}',9000-i*150) for i in range(14)]; p.run(.5); press('b','a'); p.answer(); p.answer()   # the board turns up: posted now
 assert p.posts==(total,) and L.eval('Save.shift().posted'); snap()
 p.run(.5); press('b','a'); p.answer(); assert p.posts==(total,) and p.waiting==()                                        # but only once
+# History: today's is there with its rank, and older days behind it
+assert L.eval('#History')==1 and L.eval('History[1].rank')==15 and L.eval('History[1].total')==total
+L.execute('for d=1,2 do table.insert(History,1,{day=20251231-d,total=8000-d*3000,scores={900,900,900,900,900,900,900,900,900},events={"hat","coffee","printer","soup","pencil","ball","shredder","gone","home"}}) end')
+p.run(.5); press('l'); snap(); press('l'); snap(); press('l'); snap(); press('l'); assert L.eval('CUR.back')==3   # stops at the oldest
+press('r','r','r','r'); assert L.eval('CUR.back')==0 and at('TodayScene')
 p.run(.5); press('b'); p.day+=1; p.run(.1); snap(); assert L.eval('Save.shift()') is None
+L.execute('Save.rank(1)'); assert L.eval('History[#History].rank')==15                                                   # yesterday's rank is final
 # Everyone gets the same shift, however they play it
 def seeds(burn):
     q=PD(); q.L.execute('Game.title() local new=Rng.new; SEEDS={} function Rng.new(s) SEEDS[#SEEDS+1]=s return new(s) end Game.startShift("daily")')
@@ -63,7 +69,7 @@ p.held=(); p.run(.1); hold(.9); snap(); p.run(1); assert best(id)==was and L.eva
 press('b'); assert at('TitleScene') and best(id)==was
 ask(); hold(1.7); snap(); assert best(id) is None and L.eval('next(Save.events)') is None and L.eval('Save.seen')[id]
 p.run(2); assert at('TitleScene')
-L.execute('Save.beginShift() Save.beginEvent(1)'); L.execute('Save.reset()'); assert L.eval('Save.shift().started')==1   # reset isn't another go
+L.execute('Save.beginShift() Save.beginEvent(1)'); L.execute('Save.reset()'); assert L.eval('Save.shift().started')==1 and L.eval('#History')==0   # reset isn't another go
 W=Image.new('L',(3*404,-(-len(shots)//3)*244),128)
 for i,s in enumerate(shots): W.paste(s,(i%3*404,i//3*244))
 W.save(OUT+'/menu.png')

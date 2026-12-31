@@ -91,7 +91,8 @@ README has the steps for adding an event.
   quit during one and it scores 0. It's seeded by the date (GMT, like Panic's daily
   boards) and the same for everyone, so use the `rng` passed to `new(rng)` for anything
   affecting difficulty, and `math.random` only for decoration. The Simulator's menu has
-  "replay today" for testing. A finished shift goes to the online board in `online.lua`.
+  "replay today" for testing. Finished shifts are kept in `History` (its own file), and
+  left and right on the scoreboard go through them: Panic's boards have no history. A finished shift goes to the online board in `online.lua`.
 - Later rounds change the rules, not just the speed (flashing timer, narrow
   mug, sputtering pot), and a banner says so. A surprise with no explanation
   reads as a bug: that happened with the microwave's timer.
