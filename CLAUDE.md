@@ -165,6 +165,14 @@ Also `balance_9am.py`, `balance_10am.py`, `balance_plane.py`,
 `balance_chair.py`, `balance_pencil.py`, `balance_hat.py`, `balance_cooler.py`, `balance_vending.py`, `balance_ball.py`, `balance_stamp.py`, `balance_shredder.py`, `balance_soup.py`, `balance_home.py`, `balance_printer.py`, `check_menu.py` (what each mode saves), `check_text.py` (do the how-to
 lines fit?) and `check_microwave.py`. When you add an event, teach `play_shifts.py` to play it.
 
+Also `check_gallery.py`, which opens every screen in the gallery and saves them as contact
+sheets in `out/gallery-N.png`.
+
+## The gallery (temporary)
+Press B on the main menu to go through every screen, frozen, for checking art and text.
+It's `source/gallery.lua`, where each event has a list of moments. Add some when you add or
+change an event. **Remove it before release**: the file says how.
+
 ## Waiting on Tel
 - Printer Error: do shakes and blows register on the real Playdate, and does one ever set
   off the next error or jam it by accident? The thresholds are at the top of `printer.lua`.

@@ -25,6 +25,8 @@ function TitleScene:update()
         elseif self.row == 3 then Game.go(TodayScene.new(3))
         elseif shift and shift.total then Game.go(TodayScene.new())
         else Game.startShift("daily") end
+    elseif Gallery and playdate.buttonJustPressed(playdate.kButtonB) then -- gallery
+        Game.go(Gallery.new()) -- gallery
     end
 end
 

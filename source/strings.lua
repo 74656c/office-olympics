@@ -68,11 +68,11 @@ Strings.clock = {
     [9] = "Good morning. Look busy.",
     [10] = "Coffee is not optional.",
     [11] = "This could have been an email.",
-    [12] = "Lunch. Defend your leftovers.",
+    [12] = "Lunch time.",
     [1] = "The post-lunch slump.",
-    [2] = "Nobody is watching. Probably.",
-    [3] = "Something is on fire.",
-    [4] = "So close.",
+    [2] = "Time to get busy.",
+    [3] = "Boring.",
+    [4] = "Almost time",
     [5] = "Quitting time!",
 }
 
@@ -179,7 +179,7 @@ Strings.pour = {
 
 Strings.cooler = {
     name = "WATER COOLER",
-    help = { "Bash B and A to lift.", "Faster throws it higher!", "Hold A to spin right,", "B left. Land neck down!" },
+    help = { "Bash B and A to lift.", "Faster throws it higher!", "Hold A to spin right,", "B left. Land it in the hole!" },
     jugs = { "JUG 1", "JUG 2", "JUG 3" },
     uneven = "USE BOTH ARMS! B AND A",
     hurry = "LIFT! %d",

@@ -32,6 +32,7 @@ import "events/chair"
 import "events/printer"
 import "events/home"
 import "game"
+import "gallery" -- temporary: every screen, for checking art and text
 
 playdate.display.setRefreshRate(50)
 Game.start()

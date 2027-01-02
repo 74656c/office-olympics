@@ -28,6 +28,13 @@ function TodayScene:update(dt)
     end
 end
 
+-- Names can be 20 letters, which is too wide if they're wide ones
+local function fit(name, width)
+    if Fonts.small:getTextWidth(name) <= width then return name end
+    while #name > 1 and Fonts.small:getTextWidth(name .. "...") > width do name = name:sub(1, -2) end
+    return name .. "..."
+end
+
 local function drawBoard()
     local shift = Save.shift()
     local total = shift and shift.total
@@ -44,8 +51,8 @@ local function drawBoard()
         -- The top ten, and you as well if you're further down
         for i = 1, math.min(11, #Online.scores) do
             local s, y = Online.scores[i], 43 + (i - 1) * 17
-            text(Fonts.small, s.rank, 184, y, "right")
-            text(Fonts.small, s.player, 194, y)
+            text(Fonts.small, s.rank, 196, y, "right")
+            text(Fonts.small, fit(s.player, 366 - Fonts.small:getTextWidth(tostring(s.value)) - 204), 204, y)
             text(Fonts.small, s.value, 384, y, "right")
         end
     else
